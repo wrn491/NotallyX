@@ -1,0 +1,47 @@
+name: Build encrypted export
+
+on:
+  push:
+    branches: [build]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Apply patch
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git show origin/build:encrypted-txt-export.patch > "$RUNNER_TEMP/feature.patch"
+          git apply --3way "$RUNNER_TEMP/feature.patch"
+          git add -A
+          git commit -m "feat: optional password encryption for TXT exports"
+
+      - name: Test encryption
+        run: ./gradlew :shared:testAndroidHostTest --tests "*TextEncryptionTest" -PskipGenerateChangelogs=true
+
+      - name: Build APK
+        run: ./gradlew :app:assembleDebug -PskipGenerateChangelogs=true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotallyX-APK
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Save code to a new branch
+        run: git push --force origin HEAD:encrypted-export
