@@ -843,19 +843,18 @@ index 459c6c62..e081580a 100644
              PlatformBooleanPreferenceRow(
                  title = stringResource(Res.string.disallow_screenshots),
 diff --git a/shared/build.gradle.kts b/shared/build.gradle.kts
-index 27aec825..8ba5681b 100644
+index 27aec825..73847d46 100644
 --- a/shared/build.gradle.kts
 +++ b/shared/build.gradle.kts
-@@ -48,6 +48,12 @@ kotlin {
+@@ -48,6 +48,11 @@ kotlin {
  
          androidMain.dependencies {
              api(libs.androidx.core.ktx)
-+            // Password protected PDF export. BouncyCastle is replaced by the jdk18on
-+            // variant already used by smbj, to avoid duplicate classes
++            // Password protected PDF export. BouncyCastle is excluded since smbj already
++            // provides bcprov, the rest is only needed for certificate based PDF encryption
 +            implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
 +                exclude(group = "org.bouncycastle")
 +            }
-+            implementation("org.bouncycastle:bcpkix-jdk18on:1.79")
              api(libs.androidx.appcompat)
              api(libs.androidx.documentfile)
              api(libs.androidx.datastore.tink)
