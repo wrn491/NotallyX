@@ -29,6 +29,7 @@ jobs:
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git show origin/build:encrypted-txt-export.patch > "$RUNNER_TEMP/feature.patch"
           git apply --3way "$RUNNER_TEMP/feature.patch"
+          sed -i 's/^import com.philkes.notallyx.enabledRes$/import com.philkes.notallyx.enabled as enabledRes/' composeApp/src/commonMain/kotlin/com/philkes/notallyx/feature/settings/sections/SettingsSections.kt
           git add -A
           git commit -m "feat: optional password encryption for TXT exports"
 
@@ -36,7 +37,7 @@ jobs:
         run: ./gradlew :shared:testAndroidHostTest --tests "*TextEncryptionTest" -PskipGenerateChangelogs=true
 
       - name: Build APK
-        run: ./gradlew :app:assembleDebug -PskipGenerateChangelogs=true
+        run: ./gradlew :app:assembleDebug -PskipGenerateChangelogs=true --continue
 
       - uses: actions/upload-artifact@v4
         with:
