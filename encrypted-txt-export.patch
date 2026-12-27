@@ -22,7 +22,7 @@ index d44322c6..b3cb8df1 100644
 +# PdfBox-Android: optional JPEG2000 support is not included
 +-dontwarn com.gemalto.jp2.**
 diff --git a/app/src/main/java/com/philkes/notallyx/feature/main/MainActivity.kt b/app/src/main/java/com/philkes/notallyx/feature/main/MainActivity.kt
-index d0bbf475..60fd0548 100644
+index d0bbf475..393f8a4a 100644
 --- a/app/src/main/java/com/philkes/notallyx/feature/main/MainActivity.kt
 +++ b/app/src/main/java/com/philkes/notallyx/feature/main/MainActivity.kt
 @@ -27,6 +27,8 @@ import com.philkes.notallyx.core.preference.NotallyXPreferences.Companion.START_
@@ -34,7 +34,25 @@ index d0bbf475..60fd0548 100644
  import com.philkes.notallyx.core.ui.extensions.checkNotificationPermission
  import com.philkes.notallyx.core.ui.extensions.collectIn
  import com.philkes.notallyx.core.ui.extensions.getQuantityString
-@@ -324,6 +326,13 @@ class MainActivity : LockedActivity() {
+@@ -64,8 +66,17 @@ class MainActivity : LockedActivity() {
+     private var isStartViewRoute = false
+     private var lastSelectedNotePosition = -1
+ 
++    /** Belongs to the pending file picker request, also survives process recreation */
++    private var pendingEncryptExport = false
++
++    override fun onSaveInstanceState(outState: Bundle) {
++        super.onSaveInstanceState(outState)
++        outState.putBoolean(KEY_PENDING_ENCRYPT_EXPORT, pendingEncryptExport)
++    }
++
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
++        pendingEncryptExport = savedInstanceState?.getBoolean(KEY_PENDING_ENCRYPT_EXPORT) ?: false
+         enableEdgeToEdge(
+             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+             navigationBarStyle =
+@@ -324,6 +335,13 @@ class MainActivity : LockedActivity() {
                      (intent.action == Intent.ACTION_VIEW && intent.data != null)
              ) {
                  val shared = intent.generateBaseNote(this)
@@ -48,7 +66,23 @@ index d0bbf475..60fd0548 100644
                  return NotallyNavKey.EditNote(
                      initialTitle = shared.title.ifEmpty { null },
                      initialBody = shared.text.ifEmpty { null },
-@@ -414,12 +423,15 @@ class MainActivity : LockedActivity() {
+@@ -398,6 +416,7 @@ class MainActivity : LockedActivity() {
+             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                 if (result.resultCode == RESULT_OK) {
+                     result.data?.data?.let { uri ->
++                        notallyRouteModel.encryptExport = pendingEncryptExport
+                         notallyRouteModel.exportSelectedNoteToFile(uri, rootView)
+                     }
+                 }
+@@ -406,6 +425,7 @@ class MainActivity : LockedActivity() {
+             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                 if (result.resultCode == RESULT_OK) {
+                     result.data?.data?.let { uri ->
++                        notallyRouteModel.encryptExport = pendingEncryptExport
+                         notallyRouteModel.exportSelectedNotesToFolder(uri, rootView)
+                     }
+                 }
+@@ -414,12 +434,15 @@ class MainActivity : LockedActivity() {
  
      internal fun exportSelectedNotes(mimeType: ExportMimeType) {
          notallyRouteModel.selectedExportMimeType = mimeType
@@ -59,7 +93,7 @@ index d0bbf475..60fd0548 100644
 -            exportNotesActivityResultLauncher,
 -        )
 +        askExportEncryption { encrypt ->
-+            notallyRouteModel.encryptExport = encrypt
++            pendingEncryptExport = encrypt
 +            exportNotes(
 +                notallyRouteModel.actionMode.selectedNotes.values,
 +                mimeType,
@@ -70,6 +104,14 @@ index d0bbf475..60fd0548 100644
      }
  
      private fun moveSelectedNotes(folderTo: Folder) {
+@@ -509,6 +532,7 @@ class MainActivity : LockedActivity() {
+     }
+ 
+     companion object {
++        private const val KEY_PENDING_ENCRYPT_EXPORT = "pending_encrypt_export"
+         const val EXTRA_SELECTED_BASE_NOTE = "notallyx.intent.extra.EXTRA_SELECTED_BASE_NOTE"
+         const val EXTRA_ROUTE_TO_OPEN = "notallyx.intent.extra.EXTRA_TO_OPEN"
+         const val EXTRA_SKIP_START_VIEW_ON_BACK = "notallyx.intent.extra.SKIP_START_VIEW_ON_BACK"
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/core/ui/extensions/ExportExtensions.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/core/ui/extensions/ExportExtensions.kt
 index dbdae450..67e0b307 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/core/ui/extensions/ExportExtensions.kt
@@ -110,10 +152,21 @@ index dbdae450..67e0b307 100644
 +        .show()
 +}
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditListRoute.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditListRoute.kt
-index 37b6fed5..586859d5 100644
+index 37b6fed5..718d46ed 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditListRoute.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditListRoute.kt
-@@ -24,6 +24,7 @@ import com.philkes.notallyx.core.common.extensions.viewFile
+@@ -11,7 +11,10 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.core.net.toUri
+@@ -24,6 +27,7 @@ import com.philkes.notallyx.core.common.extensions.viewFile
  import com.philkes.notallyx.core.common.extensions.wrapWithChooser
  import com.philkes.notallyx.core.platform.PlatformUri
  import com.philkes.notallyx.core.preference.NotallyXPreferences
@@ -121,14 +174,29 @@ index 37b6fed5..586859d5 100644
  import com.philkes.notallyx.core.ui.extensions.checkNotificationPermission
  import com.philkes.notallyx.core.ui.extensions.exportNote
  import com.philkes.notallyx.feature.editor.screens.EditListScreen
-@@ -159,7 +160,12 @@ fun EditListRoute(
+@@ -109,10 +113,14 @@ fun EditListRoute(
+             }
+         }
+ 
++    // Belongs to the pending file picker request, also survives process recreation
++    var pendingEncryptExport by rememberSaveable { mutableStateOf(false) }
++
+     val exportLauncher =
+         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+             if (res.resultCode == Activity.RESULT_OK) {
+                 res.data?.data?.let { uri ->
++                    viewModel.encryptExport = pendingEncryptExport
+                     viewModel.onAction(EditListAction.ExportFilePicked(PlatformUri(uri.toString())))
+                 }
+             }
+@@ -159,7 +167,12 @@ fun EditListRoute(
                      navigator?.navigate(effect.navKey)
                  }
                  is EditListSideEffect.ExportNote -> {
 -                    activity?.exportNote(effect.note, effect.mimeType, exportLauncher)
 +                    activity?.let { act ->
 +                        act.askExportEncryption { encrypt ->
-+                            viewModel.encryptExport = encrypt
++                            pendingEncryptExport = encrypt
 +                            act.exportNote(effect.note, effect.mimeType, exportLauncher)
 +                        }
 +                    }
@@ -136,10 +204,21 @@ index 37b6fed5..586859d5 100644
                  is EditListSideEffect.ExportFile -> {
                      activity?.let { act ->
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditNoteRoute.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditNoteRoute.kt
-index 78571213..21e25648 100644
+index 78571213..078a1daa 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditNoteRoute.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/AndroidEditNoteRoute.kt
-@@ -24,6 +24,7 @@ import com.philkes.notallyx.core.common.extensions.viewFile
+@@ -11,7 +11,10 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.core.net.toUri
+@@ -24,6 +27,7 @@ import com.philkes.notallyx.core.common.extensions.viewFile
  import com.philkes.notallyx.core.common.extensions.wrapWithChooser
  import com.philkes.notallyx.core.platform.PlatformUri
  import com.philkes.notallyx.core.preference.NotallyXPreferences
@@ -147,14 +226,29 @@ index 78571213..21e25648 100644
  import com.philkes.notallyx.core.ui.extensions.checkNotificationPermission
  import com.philkes.notallyx.core.ui.extensions.exportNote
  import com.philkes.notallyx.feature.editor.screens.EditNoteScreen
-@@ -172,7 +173,12 @@ fun EditNoteRoute(
+@@ -112,10 +116,14 @@ fun EditNoteRoute(
+             }
+         }
+ 
++    // Belongs to the pending file picker request, also survives process recreation
++    var pendingEncryptExport by rememberSaveable { mutableStateOf(false) }
++
+     val exportLauncher =
+         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+             if (res.resultCode == Activity.RESULT_OK) {
+                 res.data?.data?.let { uri ->
++                    viewModel.encryptExport = pendingEncryptExport
+                     viewModel.onAction(EditNoteAction.ExportFilePicked(PlatformUri(uri.toString())))
+                 }
+             }
+@@ -172,7 +180,12 @@ fun EditNoteRoute(
                      navigator?.navigate(effect.navKey)
                  }
                  is EditNoteSideEffect.ExportNote -> {
 -                    activity?.exportNote(effect.note, effect.mimeType, exportLauncher)
 +                    activity?.let { act ->
 +                        act.askExportEncryption { encrypt ->
-+                            viewModel.encryptExport = encrypt
++                            pendingEncryptExport = encrypt
 +                            act.exportNote(effect.note, effect.mimeType, exportLauncher)
 +                        }
 +                    }
@@ -162,42 +256,35 @@ index 78571213..21e25648 100644
                  is EditNoteSideEffect.ExportFile -> {
                      activity?.let { act ->
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditListViewModel.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditListViewModel.kt
-index 166bca99..ac07b6bc 100644
+index 166bca99..d37efaf5 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditListViewModel.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditListViewModel.kt
-@@ -58,7 +58,10 @@ import com.philkes.notallyx.feature.editor.screens.SearchState
+@@ -58,6 +58,7 @@ import com.philkes.notallyx.feature.editor.screens.SearchState
  import com.philkes.notallyx.feature.migration.ExportMimeType
  import com.philkes.notallyx.feature.migration.backup.AndroidPdfExporter
  import com.philkes.notallyx.feature.migration.backup.PdfExporter
-+import com.philkes.notallyx.feature.migration.backup.encryptExportChoice
 +import com.philkes.notallyx.feature.migration.backup.exportEncryptedPdf
  import com.philkes.notallyx.feature.migration.backup.exportPlainTextFile
-+import com.philkes.notallyx.feature.migration.backup.isExportEncryptionEnabled
  import com.philkes.notallyx.feature.reminder.NoOpReminderScheduler
  import com.philkes.notallyx.feature.reminder.ReminderScheduler
- import com.philkes.notallyx.navigation.NotallyNavKey
-@@ -110,6 +113,14 @@ class EditListViewModel(
+@@ -110,6 +111,10 @@ class EditListViewModel(
      private val _focusFirstItem = MutableStateFlow(false)
  
      var selectedExportMimeType: ExportMimeType = ExportMimeType.TXT
 +
 +    /** Only has an effect if an export password is set */
-+    var encryptExport: Boolean
-+        get() = app.encryptExportChoice
-+        set(value) {
-+            app.encryptExportChoice = value
-+        }
++    var encryptExport = false
 +
      private var autoSaveJob: Job? = null
  
      private val _sideEffects = Channel<EditListSideEffect>(Channel.BUFFERED)
-@@ -1233,7 +1244,16 @@ class EditListViewModel(
+@@ -1233,7 +1238,16 @@ class EditListViewModel(
              when (selectedExportMimeType) {
                  ExportMimeType.PDF -> {
                      val html = note.toHtml(preferences.showDateCreated(), imageRoot)
 -                    val result = pdfExporter.exportHtmlToPdf(html, PlatformUri(fileUri.toString()))
 +                    val result =
-+                        if (encryptExport && isExportEncryptionEnabled(app)) {
++                        if (encryptExport) {
 +                            exportEncryptedPdf(
 +                                app,
 +                                note,
@@ -209,7 +296,7 @@ index 166bca99..ac07b6bc 100644
                      if (result.isSuccess) {
                          val message = app.getQuantityString(R.plurals.exported_notes, 1)
                          snackbarView.showSnackbar(
-@@ -1261,6 +1281,7 @@ class EditListViewModel(
+@@ -1261,6 +1275,7 @@ class EditListViewModel(
                          note,
                          DocumentFile.fromSingleUri(app, fileUri)!!,
                          selectedExportMimeType,
@@ -218,42 +305,35 @@ index 166bca99..ac07b6bc 100644
                      val message = app.getQuantityString(R.plurals.exported_notes, 1)
                      snackbarView.showSnackbar(
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditNoteViewModel.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditNoteViewModel.kt
-index dd417cee..ef855b81 100644
+index dd417cee..c9b83d6e 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditNoteViewModel.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditNoteViewModel.kt
-@@ -67,7 +67,10 @@ import com.philkes.notallyx.feature.editor.screens.SearchState
+@@ -67,6 +67,7 @@ import com.philkes.notallyx.feature.editor.screens.SearchState
  import com.philkes.notallyx.feature.migration.ExportMimeType
  import com.philkes.notallyx.feature.migration.backup.AndroidPdfExporter
  import com.philkes.notallyx.feature.migration.backup.PdfExporter
-+import com.philkes.notallyx.feature.migration.backup.encryptExportChoice
 +import com.philkes.notallyx.feature.migration.backup.exportEncryptedPdf
  import com.philkes.notallyx.feature.migration.backup.exportPlainTextFile
-+import com.philkes.notallyx.feature.migration.backup.isExportEncryptionEnabled
  import com.philkes.notallyx.feature.reminder.NoOpReminderScheduler
  import com.philkes.notallyx.feature.reminder.ReminderScheduler
- import com.philkes.notallyx.navigation.NotallyNavKey
-@@ -121,6 +124,14 @@ class EditNoteViewModel(
+@@ -121,6 +122,10 @@ class EditNoteViewModel(
      private val _bottomAction = MutableStateFlow(preferences.editNoteActivityBottomAction.value)
  
      var selectedExportMimeType: ExportMimeType = ExportMimeType.TXT
 +
 +    /** Only has an effect if an export password is set */
-+    var encryptExport: Boolean
-+        get() = app.encryptExportChoice
-+        set(value) {
-+            app.encryptExportChoice = value
-+        }
++    var encryptExport = false
 +
      private var selectedLinkRange: TextRange? = null
      private var autoSaveJob: Job? = null
  
-@@ -1297,7 +1308,16 @@ class EditNoteViewModel(
+@@ -1297,7 +1302,16 @@ class EditNoteViewModel(
              when (selectedExportMimeType) {
                  ExportMimeType.PDF -> {
                      val html = note.toHtml(preferences.showDateCreated(), imageRoot)
 -                    val result = pdfExporter.exportHtmlToPdf(html, PlatformUri(fileUri.toString()))
 +                    val result =
-+                        if (encryptExport && isExportEncryptionEnabled(app)) {
++                        if (encryptExport) {
 +                            exportEncryptedPdf(
 +                                app,
 +                                note,
@@ -265,7 +345,7 @@ index dd417cee..ef855b81 100644
                      if (result.isSuccess) {
                          val message = app.getQuantityString(R.plurals.exported_notes, 1)
                          snackbarView.showSnackbar(
-@@ -1325,6 +1345,7 @@ class EditNoteViewModel(
+@@ -1325,6 +1339,7 @@ class EditNoteViewModel(
                          note,
                          DocumentFile.fromSingleUri(app, fileUri)!!,
                          selectedExportMimeType,
@@ -274,7 +354,7 @@ index dd417cee..ef855b81 100644
                      val message = app.getQuantityString(R.plurals.exported_notes, 1)
                      snackbarView.showSnackbar(
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditTextPlainViewModel.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditTextPlainViewModel.kt
-index 41661f22..ac1493d4 100644
+index 41661f22..86183202 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditTextPlainViewModel.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/editor/EditTextPlainViewModel.kt
 @@ -12,6 +12,7 @@ import com.philkes.notallyx.core.platform.AppLogger
@@ -314,7 +394,23 @@ index 41661f22..ac1493d4 100644
      private val _title = MutableStateFlow("")
      private val _bodyValue = MutableStateFlow(TextFieldValue())
      private val _fileUri = MutableStateFlow<PlatformUri?>(null)
-@@ -106,14 +122,19 @@ class EditTextPlainViewModel(
+@@ -102,18 +118,34 @@ class EditTextPlainViewModel(
+             is EditTextPlainAction.Undo -> changeHistory.undo()
+             is EditTextPlainAction.Redo -> changeHistory.redo()
+             is EditTextPlainAction.Save -> {
+-                _fileUri.value?.let { saveToUri(it) }
++                // A failed or interrupted overwrite would destroy the only copy of an encrypted
++                // file, therefore it is always saved as a new one
++                if (filePassword != null) {
++                    viewModelScope.launch {
++                        _sideEffects.send(
++                            EditTextPlainSideEffect.ShowToast(R.string.save_encrypted_as_copy)
++                        )
++                    }
++                    onAction(EditTextPlainAction.RequestSaveAs)
++                } else {
++                    _fileUri.value?.let { saveToUri(it) }
++                }
              }
              is EditTextPlainAction.SaveToUri -> saveToUri(action.uri)
              is EditTextPlainAction.RequestSaveAs -> {
@@ -334,7 +430,7 @@ index 41661f22..ac1493d4 100644
              }
              is EditTextPlainAction.BackClicked -> {
                  viewModelScope.launch { _sideEffects.send(EditTextPlainSideEffect.NavigateBack) }
-@@ -122,7 +143,14 @@ class EditTextPlainViewModel(
+@@ -122,7 +154,14 @@ class EditTextPlainViewModel(
      }
  
      private fun init(fileUriString: String?) {
@@ -350,7 +446,7 @@ index 41661f22..ac1493d4 100644
              type = Type.NOTE
              changeHistory.reset()
              setState(0L, createInDb = false)
-@@ -141,22 +169,65 @@ class EditTextPlainViewModel(
+@@ -141,22 +180,65 @@ class EditTextPlainViewModel(
                          try {
                              fileStorage.openInputStream(uri)?.use { stream ->
                                  stream.bufferedReader().readText()
@@ -421,12 +517,20 @@ index 41661f22..ac1493d4 100644
      private fun applyBodyChange(newBody: TextFieldValue) {
          val oldBody = _bodyValue.value
          if (newBody.annotatedString != oldBody.annotatedString) {
-@@ -240,13 +311,16 @@ class EditTextPlainViewModel(
+@@ -240,13 +322,24 @@ class EditTextPlainViewModel(
      }
  
      private fun saveToUri(uri: PlatformUri) {
 +        if (!isReady) return
 +        val password = filePassword
++        if (password != null && uri.uriString == openedUriString) {
++            viewModelScope.launch {
++                _sideEffects.send(
++                    EditTextPlainSideEffect.ShowToast(R.string.save_encrypted_as_copy)
++                )
++            }
++            return
++        }
          val textToSave = _bodyValue.value.text
          viewModelScope.launch(Dispatchers.IO) {
              try {
@@ -439,7 +543,7 @@ index 41661f22..ac1493d4 100644
  
                  _fileUri.value = uri
                  val fileName = fileStorage.getFileName(uri)
-@@ -266,6 +340,7 @@ class EditTextPlainViewModel(
+@@ -266,6 +359,7 @@ class EditTextPlainViewModel(
      }
  
      private fun convertToTextNote() {
@@ -448,36 +552,28 @@ index 41661f22..ac1493d4 100644
              title = _title.value
              body = _bodyValue.value
 diff --git a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/main/routes/notes/NotesRouteViewModel.kt b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/main/routes/notes/NotesRouteViewModel.kt
-index 04141a9c..7f27e184 100644
+index 04141a9c..c79016f9 100644
 --- a/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/main/routes/notes/NotesRouteViewModel.kt
 +++ b/composeApp/src/androidMain/kotlin/com/philkes/notallyx/feature/main/routes/notes/NotesRouteViewModel.kt
-@@ -28,8 +28,11 @@ import com.philkes.notallyx.data.model.deepCopy
+@@ -28,6 +28,7 @@ import com.philkes.notallyx.data.model.deepCopy
  import com.philkes.notallyx.data.model.extensions.toHtml
  import com.philkes.notallyx.feature.editor.refreshStatusBarPin
  import com.philkes.notallyx.feature.migration.ExportMimeType
-+import com.philkes.notallyx.feature.migration.backup.encryptExportChoice
 +import com.philkes.notallyx.feature.migration.backup.exportEncryptedPdf
  import com.philkes.notallyx.feature.migration.backup.exportPlainTextFile
  import com.philkes.notallyx.feature.migration.backup.exportPlainTextFileFolder
-+import com.philkes.notallyx.feature.migration.backup.isExportEncryptionEnabled
  import com.philkes.notallyx.feature.migration.progress.ExportNotesProgress
- import com.philkes.notallyx.feature.reminder.NoOpReminderScheduler
- import com.philkes.notallyx.feature.reminder.ReminderScheduler
-@@ -55,6 +58,13 @@ class NotesRouteViewModel(
+@@ -55,6 +56,9 @@ class NotesRouteViewModel(
  
      lateinit var selectedExportMimeType: ExportMimeType
  
 +    /** Only has an effect if an export password is set */
-+    var encryptExport: Boolean
-+        get() = app.encryptExportChoice
-+        set(value) {
-+            app.encryptExportChoice = value
-+        }
++    var encryptExport = false
 +
      val imageRoot
          get() = app.getCurrentImagesDirectory()
  
-@@ -250,10 +260,18 @@ class NotesRouteViewModel(
+@@ -250,10 +254,18 @@ class NotesRouteViewModel(
                              app.getCurrentImagesDirectory(),
                          )
                      val result =
@@ -485,7 +581,7 @@ index 04141a9c..7f27e184 100644
 -                            html,
 -                            com.philkes.notallyx.core.platform.PlatformUri(fileUri.toString()),
 -                        )
-+                        if (encryptExport && isExportEncryptionEnabled(app)) {
++                        if (encryptExport) {
 +                            exportEncryptedPdf(
 +                                app,
 +                                fullNote,
@@ -500,7 +596,7 @@ index 04141a9c..7f27e184 100644
                      actionMode.close(true)
                      if (result.isSuccess) {
                          val message = app.getQuantityString(R.plurals.exported_notes, 1)
-@@ -278,6 +296,7 @@ class NotesRouteViewModel(
+@@ -278,6 +290,7 @@ class NotesRouteViewModel(
                          fullNote,
                          DocumentFile.fromSingleUri(app, fileUri)!!,
                          selectedExportMimeType,
@@ -508,7 +604,15 @@ index 04141a9c..7f27e184 100644
                      )
                      actionMode.close(true)
                      val message = app.getQuantityString(R.plurals.exported_notes, 1)
-@@ -314,7 +333,13 @@ class NotesRouteViewModel(
+@@ -298,6 +311,7 @@ class NotesRouteViewModel(
+             progress.value = ExportNotesProgress(inProgress = false)
+             app.showToast(R.string.something_went_wrong)
+         }
++        val encrypt = encryptExport
+         viewModelScope.launch(exceptionHandler) {
+             val ids = notes.map { it.id }.toLongArray()
+             val fullNotes =
+@@ -314,7 +328,13 @@ class NotesRouteViewModel(
                      for (note in fullNotes) {
                          val res =
                              com.philkes.notallyx.feature.migration.backup
@@ -518,16 +622,16 @@ index 04141a9c..7f27e184 100644
 +                                    note,
 +                                    folder,
 +                                    pdfExporter,
-+                                    encrypt = encryptExport,
++                                    encrypt = encrypt,
 +                                )
                          if (res.isSuccess) {
                              progress.value =
                                  ExportNotesProgress(
-@@ -346,6 +371,7 @@ class NotesRouteViewModel(
+@@ -346,6 +366,7 @@ class NotesRouteViewModel(
                              progress = progress,
                              counter = counter,
                              total = fullNotes.size,
-+                            encrypt = encryptExport,
++                            encrypt = encrypt,
                          )
                      }
                      actionMode.close(true)
@@ -923,17 +1027,10 @@ index eaa12efb..efd52be2 100644
          IntPreference(
              key = "autoSaveAfterIdleTime",
 diff --git a/shared/src/androidMain/kotlin/com/philkes/notallyx/feature/migration/backup/NoteExportExtensions.kt b/shared/src/androidMain/kotlin/com/philkes/notallyx/feature/migration/backup/NoteExportExtensions.kt
-index fcecc7b3..79e4b1bc 100644
+index fcecc7b3..9db00c12 100644
 --- a/shared/src/androidMain/kotlin/com/philkes/notallyx/feature/migration/backup/NoteExportExtensions.kt
 +++ b/shared/src/androidMain/kotlin/com/philkes/notallyx/feature/migration/backup/NoteExportExtensions.kt
-@@ -1,5 +1,6 @@
- package com.philkes.notallyx.feature.migration.backup
- 
-+import android.content.Context
- import android.content.ContextWrapper
- import android.print.PdfPrintListener
- import android.print.printPdf
-@@ -8,9 +9,11 @@ import com.philkes.notallyx.R
+@@ -8,9 +8,11 @@ import com.philkes.notallyx.R
  import com.philkes.notallyx.core.common.extensions.createFileSafe
  import com.philkes.notallyx.core.common.extensions.getCurrentImagesDirectory
  import com.philkes.notallyx.core.common.extensions.openTruncatingOutputStream
@@ -945,7 +1042,7 @@ index fcecc7b3..79e4b1bc 100644
  import com.philkes.notallyx.data.model.BaseNote
  import com.philkes.notallyx.data.model.extensions.toHtml
  import com.philkes.notallyx.data.model.extensions.toJson
-@@ -18,11 +21,21 @@ import com.philkes.notallyx.data.model.extensions.toMarkdown
+@@ -18,11 +20,21 @@ import com.philkes.notallyx.data.model.extensions.toMarkdown
  import com.philkes.notallyx.data.model.extensions.toTxt
  import com.philkes.notallyx.feature.migration.ExportMimeType
  import com.philkes.notallyx.feature.migration.progress.BackupProgress
@@ -967,21 +1064,21 @@ index fcecc7b3..79e4b1bc 100644
  import kotlinx.coroutines.withContext
  
  fun exportPdfFileFolder(
-@@ -68,6 +81,7 @@ suspend fun exportPdfFileFolderSuspend(
+@@ -68,6 +80,7 @@ suspend fun exportPdfFileFolderSuspend(
      folder: DocumentFile,
      pdfExporter: PdfExporter,
      fileName: String = note.title,
-+    encrypt: Boolean = true,
++    encrypt: Boolean = false,
  ): Result<DocumentFile> {
      val validFileName = fileName.ifBlank { app.getString(R.string.note) }
      val filePath = "$validFileName.${ExportMimeType.PDF.fileExtension}"
-@@ -88,7 +102,12 @@ suspend fun exportPdfFileFolderSuspend(
+@@ -88,7 +101,12 @@ suspend fun exportPdfFileFolderSuspend(
              NotallyXPreferences.getInstance(app).showDateCreated(),
              app.getCurrentImagesDirectory(),
          )
 -    val result = pdfExporter.exportHtmlToPdf(html, PlatformUri(outputFile.uri.toString()))
 +    val result =
-+        if (encrypt && isExportEncryptionEnabled(app)) {
++        if (encrypt) {
 +            exportEncryptedPdf(app, note, outputFile)
 +        } else {
 +            pdfExporter.exportHtmlToPdf(html, PlatformUri(outputFile.uri.toString()))
@@ -989,7 +1086,7 @@ index fcecc7b3..79e4b1bc 100644
      return if (result.isSuccess) {
          Result.success(outputFile)
      } else {
-@@ -156,6 +175,102 @@ fun exportPdfFile(
+@@ -156,6 +174,93 @@ fun exportPdfFile(
      )
  }
  
@@ -1012,6 +1109,7 @@ index fcecc7b3..79e4b1bc 100644
 +    val encryptedFile = File.createTempFile("export_encrypted_", ".pdf", exportedDir)
 +    return try {
 +        val html = note.toHtml(preferences.showDateCreated(), app.getCurrentImagesDirectory())
++        check(password.isNotEmpty()) { "Export password is not available" }
 +        renderPdf(app, html, plainFile)
 +        withContext(Dispatchers.IO) {
 +            encryptPdf(app, plainFile, encryptedFile, password)
@@ -1079,28 +1177,18 @@ index fcecc7b3..79e4b1bc 100644
 +    }
 +}
 +
-+/** Remembered across process restarts, e.g. while the file picker is open */
-+var Context.encryptExportChoice: Boolean
-+    get() = getSharedPreferences("export_choice", Context.MODE_PRIVATE).getBoolean("encrypt", true)
-+    set(value) {
-+        getSharedPreferences("export_choice", Context.MODE_PRIVATE)
-+            .edit()
-+            .putBoolean("encrypt", value)
-+            .apply()
-+    }
-+
  suspend fun exportPlainTextFileFolder(
      app: ContextWrapper,
      note: BaseNote,
-@@ -166,6 +281,7 @@ suspend fun exportPlainTextFileFolder(
+@@ -166,6 +271,7 @@ suspend fun exportPlainTextFileFolder(
      counter: AtomicInteger? = null,
      total: Int? = null,
      duplicateFileCount: Int = 1,
-+    encrypt: Boolean = true,
++    encrypt: Boolean = false,
  ): DocumentFile? {
      val validFileName = fileName.ifBlank { app.getString(R.string.note) }
      if (folder.findFile("$validFileName.${exportType.fileExtension}")?.exists() == true) {
-@@ -181,6 +297,7 @@ suspend fun exportPlainTextFileFolder(
+@@ -181,6 +287,7 @@ suspend fun exportPlainTextFileFolder(
              counter,
              total,
              duplicateFileCount + 1,
@@ -1108,7 +1196,7 @@ index fcecc7b3..79e4b1bc 100644
          )
      }
      return withContext(Dispatchers.IO) {
-@@ -188,7 +305,7 @@ suspend fun exportPlainTextFileFolder(
+@@ -188,7 +295,7 @@ suspend fun exportPlainTextFileFolder(
              folder
                  .createFileSafe(exportType.mimeType, validFileName, ".${exportType.fileExtension}")
                  .let {
@@ -1117,7 +1205,7 @@ index fcecc7b3..79e4b1bc 100644
                      it
                  }
          progress?.value = BackupProgress(current = counter!!.incrementAndGet(), total = total!!)
-@@ -196,33 +313,35 @@ suspend fun exportPlainTextFileFolder(
+@@ -196,33 +303,39 @@ suspend fun exportPlainTextFileFolder(
      }
  }
  
@@ -1146,7 +1234,7 @@ index fcecc7b3..79e4b1bc 100644
 -                    else -> TODO("Unsupported MimeType for Export: $exportType")
 -                }
 -            )
-+    encrypt: Boolean = true,
++    encrypt: Boolean = false,
 +) =
 +    withContext(Dispatchers.IO) {
 +        val text =
@@ -1165,7 +1253,11 @@ index fcecc7b3..79e4b1bc 100644
 +            }
 +        val password = NotallyXPreferences.getInstance(app).exportPassword.value
 +        val content =
-+            if (encrypt && password.isNotEmpty()) TextEncryption.encrypt(text, password) else text
++            if (encrypt) {
++                // Fail instead of writing plaintext if the password cannot be read
++                check(password.isNotEmpty()) { "Export password is not available" }
++                TextEncryption.encrypt(text, password)
++            } else text
 +        app.contentResolver.openOutputStream(outputFile.uri)?.use { stream ->
 +            OutputStreamWriter(stream).use { writer -> writer.write(content) }
          }
@@ -1175,10 +1267,10 @@ index fcecc7b3..79e4b1bc 100644
  private fun findFreeDuplicateFileName(
      folder: DocumentFile,
 diff --git a/shared/src/androidMain/res/values/strings.xml b/shared/src/androidMain/res/values/strings.xml
-index 087098bd..aea52198 100644
+index 087098bd..cf9cce06 100644
 --- a/shared/src/androidMain/res/values/strings.xml
 +++ b/shared/src/androidMain/res/values/strings.xml
-@@ -529,4 +529,11 @@
+@@ -529,4 +529,12 @@
      <string name="open_documentation_failed">Could not open documentation in browser</string>
      <string name="open_externally">Open externally</string>
      <string name="your_notes_associated">Your notes attached to this label will not be deleted</string>
@@ -1189,6 +1281,7 @@ index 087098bd..aea52198 100644
 +    <string name="encrypt">Encrypt</string>
 +    <string name="do_not_encrypt">Don’t encrypt</string>
 +    <string name="export_password_unsupported_pdf">This password has characters PDF does not support (e.g. emojis). Change the export password in Settings.</string>
++    <string name="save_encrypted_as_copy">Encrypted files are saved as a new copy, to keep the original safe</string>
  </resources>
 diff --git a/shared/src/commonMain/kotlin/com/philkes/notallyx/core/preference/model/SecurePreferences.kt b/shared/src/commonMain/kotlin/com/philkes/notallyx/core/preference/model/SecurePreferences.kt
 index 5105d429..fb0b0215 100644
@@ -1402,3 +1495,32 @@ index 00000000..887bf83f
 +        assertArrayEquals(expected, TextEncryption.pbkdf2Fallback(password, salt, 1000))
 +    }
 +}
+diff --git a/README.md b/README.md
+index 2b334855..d9417ff4 100644
+--- a/README.md
++++ b/README.md
+@@ -57,24 +57,7 @@
+ * Actions to quickly remove checked tasks
+ * Adaptive android app icon
+ * Support for Lollipop devices and up
+-## 🔐 What's New in This Fork
+ 
+-This fork adds **opt-in password protection for exported notes**, a feature not available in the original NotallyX.
+-
+-### Encrypted Export
+-
+-- Set a password under **Settings > Security > Export encryption**
+-- When exporting a note, a dialog asks whether you want to encrypt it or export it as plain text
+-- Supported formats: **TXT, MD, PDF, JSON, and HTML**
+-- All encrypted exports use **AES-256-GCM with PBKDF2-HMAC-SHA256** (600,000 iterations)
+-- Opening an encrypted file in NotallyX asks for the password
+-- Saving an opened encrypted note automatically re-encrypts it
+-
+-> ⚠️ There is no password recovery. If you forget your export password, the encrypted file cannot be opened.
+-
+-### Why?
+-
+-Exported notes are often shared or stored outside the app, where anyone with access to the file can read them. Encrypted export keeps your notes private even after they leave NotallyX, while plain export remains available when you don't need protection.
+ ---
+ 
+ ### Bug Reports / Feature-Requests
