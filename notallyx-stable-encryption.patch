@@ -689,7 +689,7 @@ index 619bee97..8bec34aa 100644
                  autoSaveAfterIdleTime,
                  imagesHiddenInOverview,
 diff --git a/app/src/main/java/com/philkes/notallyx/utils/backup/ExportExtensions.kt b/app/src/main/java/com/philkes/notallyx/utils/backup/ExportExtensions.kt
-index de2bf927..154d22da 100644
+index de2bf927..4a45955d 100644
 --- a/app/src/main/java/com/philkes/notallyx/utils/backup/ExportExtensions.kt
 +++ b/app/src/main/java/com/philkes/notallyx/utils/backup/ExportExtensions.kt
 @@ -41,6 +41,7 @@ import com.philkes.notallyx.data.model.toTxt
@@ -716,6 +716,17 @@ index de2bf927..154d22da 100644
  import java.io.File
  import java.io.File.createTempFile
  import java.io.FileInputStream
+@@ -110,8 +116,8 @@ const val OUTPUT_DATA_EXCEPTION = "exception"
+ val FILE_TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd_HH_mm_ss_SSS", Locale.ENGLISH)
+ val LOG_DATE_FORMATTER = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+ 
+-const val ON_SAVE_BACKUP_FILE = "NotallyX_AutoBackup"
+-const val PERIODIC_BACKUP_FILE_PREFIX = "NotallyX_Backup_"
++const val ON_SAVE_BACKUP_FILE = "NotallyXSecure_AutoBackup"
++const val PERIODIC_BACKUP_FILE_PREFIX = "NotallyXSecure_Backup_"
+ const val ON_SAVE_BACKUP_TEMP_FILE = "${ON_SAVE_BACKUP_FILE}_tmp"
+ const val ON_SAVE_BACKUP_PREVIOUS_FILE = "${ON_SAVE_BACKUP_FILE}_previous"
+ private val ON_SAVE_BACKUP_LEFTOVER_FILES =
 @@ -933,6 +939,7 @@ fun exportPdfFileFolder(
      counter: AtomicInteger? = null,
      total: Int? = null,
@@ -1034,10 +1045,383 @@ index 5aac4def..d98c0262 100644
          <include
            android:id="@+id/SecureFlag"
            layout="@layout/preference" />
+diff --git a/app/src/main/res/values-ar/strings.xml b/app/src/main/res/values-ar/strings.xml
+index 9a32fc3b..61155efa 100644
+--- a/app/src/main/res/values-ar/strings.xml
++++ b/app/src/main/res/values-ar/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">فشل النسخ الاحتياطي التلقائي للتطبيق</string>
+     <string name="auto_backup_last">آخر نسخة احتياطية</string>
+     <string name="auto_backup_on_save">إنشاء نسخة احتياطية تلقائيًا عند الخروج من الملاحظة</string>
+-    <string name="auto_backup_on_save_hint">عند تفعيل هذا الخيار، سيتم إنشاء نسخة احتياطية تلقائيًا (NotallyX_AutoBackup.zip\") في مجلد النسخ الاحتياطية المحدد عند الخروج من أي ملاحظة.</string>
++    <string name="auto_backup_on_save_hint">عند تفعيل هذا الخيار، سيتم إنشاء نسخة احتياطية تلقائيًا (NotallyXSecure_AutoBackup.zip\") في مجلد النسخ الاحتياطية المحدد عند الخروج من أي ملاحظة.</string>
+     <string name="auto_backup_skipped_files">تم تخطي %1$d من الملفات/الصور المرفقة المفقودة</string>
+     <string name="auto_backups_folder">مجلد النسخ الاحتياطية</string>
+     <string name="auto_backups_folder_hint">المجلد الذي سيتم حفظ جميع النسخ الاحتياطية التلقائية فيه.\nإذا كنت ترغب في استخدام التخزين السحابي/WebDAV لنسخك الاحتياطية، يرجى قراءة الوثائق (اضغط \" %1$s\")</string>
+diff --git a/app/src/main/res/values-ca/strings.xml b/app/src/main/res/values-ca/strings.xml
+index 7de13d34..7c6a0590 100644
+--- a/app/src/main/res/values-ca/strings.xml
++++ b/app/src/main/res/values-ca/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="auto_backup_failed">La còpia de seguretat automàtica de NotallyX ha fallat</string>
+     <string name="auto_backup_last">Última còpia de seguretat</string>
+     <string name="auto_backup_on_save">Fer còpia de seguretat automàticament al sortir d’una nota</string>
+-    <string name="auto_backup_on_save_hint">En activar aquesta opció, una còpia de seguretat (\"NotallyX_AutoBackup.zip\") es crea automàticament en la carpeta de còpies de seguretat configurada en sortir d’una nota.\nTingues en compte que pot afectar al rendiment</string>
++    <string name="auto_backup_on_save_hint">En activar aquesta opció, una còpia de seguretat (\"NotallyXSecure_AutoBackup.zip\") es crea automàticament en la carpeta de còpies de seguretat configurada en sortir d’una nota.\nTingues en compte que pot afectar al rendiment</string>
+     <string name="auto_backup_skipped_files">%1$d fitxers/imatges no trobats s’han saltat</string>
+     <string name="auto_backups_folder">Carpeta de còpies de seguretat</string>
+     <string name="auto_backups_folder_hint">Carpeta en la que es guardaran les còpies de seguretat automàtiques\nSi vols utilitzar emmagatzematge al núvol/WebDAV per les teves copies llegeix la documentació (click \"%1$s\")</string>
+diff --git a/app/src/main/res/values-cs/strings.xml b/app/src/main/res/values-cs/strings.xml
+index 4bc65ad8..ad975256 100644
+--- a/app/src/main/res/values-cs/strings.xml
++++ b/app/src/main/res/values-cs/strings.xml
+@@ -33,7 +33,7 @@
+     <string name="auto_backup_failed">Automatické zálohování NotallyX selhalo</string>
+     <string name="auto_backup_last">Poslední záloha</string>
+     <string name="auto_backup_on_save">Automaticky zálohovat při ukončení poznámky</string>
+-    <string name="auto_backup_on_save_hint">Pokud tuto možnost povolíte, záloha („NotallyX_AutoBackup.zip“) bude automaticky vytvořena ve zvoleném „Adresáři záloh“ pokaždé, když bude poznámka uložena. Mějte na paměti, že to může ovlivnit výkon</string>
++    <string name="auto_backup_on_save_hint">Pokud tuto možnost povolíte, záloha („NotallyXSecure_AutoBackup.zip“) bude automaticky vytvořena ve zvoleném „Adresáři záloh“ pokaždé, když bude poznámka uložena. Mějte na paměti, že to může ovlivnit výkon</string>
+     <string name="auto_backup_skipped_files">Přeskočeno %1$d chybějících souborů/obrázků </string>
+     <string name="auto_backups_folder">Adresář pro zálohy</string>
+     <string name="auto_backups_folder_hint">Adresář pro uložení automatických záloh.</string>
+diff --git a/app/src/main/res/values-da/strings.xml b/app/src/main/res/values-da/strings.xml
+index 61c6d557..054c537b 100644
+--- a/app/src/main/res/values-da/strings.xml
++++ b/app/src/main/res/values-da/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup mislykkedes</string>
+     <string name="auto_backup_last">Seneste sikkerhedskopiering</string>
+     <string name="auto_backup_on_save">Sikkerhedskopiering ved afslutning – Noter automatisk</string>
+-    <string name="auto_backup_on_save_hint">Når denne funktion er aktiveret, oprettes der automatisk en sikkerhedskopi („NotallyX_AutoBackup.zip“) i den konfigurerede „Backups Folder“, hver gang man lukker en note.\nVær opmærksom på, at dette kan påvirke ydeevnen</string>
++    <string name="auto_backup_on_save_hint">Når denne funktion er aktiveret, oprettes der automatisk en sikkerhedskopi („NotallyXSecure_AutoBackup.zip“) i den konfigurerede „Backups Folder“, hver gang man lukker en note.\nVær opmærksom på, at dette kan påvirke ydeevnen</string>
+     <string name="auto_backup_skipped_files">Oversprunget – manglende%1$d vedhæftede filer/billeder</string>
+     <string name="auto_backups_folder">Mappen »Backups«</string>
+     <string name="auto_backups_folder_hint">Mappe, hvor alle automatiske sikkerhedskopier gemmes.\nHvis du ønsker at bruge Cloud-Storage/WebDAV til dine sikkerhedskopier, bedes du læse vejledningen (klik på „%1$s”)</string>
+diff --git a/app/src/main/res/values-de/strings.xml b/app/src/main/res/values-de/strings.xml
+index 8349ae33..63ba8062 100644
+--- a/app/src/main/res/values-de/strings.xml
++++ b/app/src/main/res/values-de/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup fehlgeschlagen</string>
+     <string name="auto_backup_last">Letztes Backup</string>
+     <string name="auto_backup_on_save">Autom. Backup beim Notiz Verlassen</string>
+-    <string name="auto_backup_on_save_hint">Ist dies aktiviert, wird jedesmal wenn eine Notiz verlassen wird autom. ein Backup (\"NotallyX_AutoBackup.zip\") im \"Backups Ordner\" erstellt.\nDies kann die App-Performance beeinträchtigen</string>
++    <string name="auto_backup_on_save_hint">Ist dies aktiviert, wird jedesmal wenn eine Notiz verlassen wird autom. ein Backup (\"NotallyXSecure_AutoBackup.zip\") im \"Backups Ordner\" erstellt.\nDies kann die App-Performance beeinträchtigen</string>
+     <string name="auto_backup_skipped_files">%1$d fehlende angehängte Dateien/Bilder übersprungen</string>
+     <string name="auto_backups_folder">Backups Ordner</string>
+     <string name="auto_backups_folder_hint">Ordner in dem alle autom. Backups erstellt werden</string>
+diff --git a/app/src/main/res/values-el/strings.xml b/app/src/main/res/values-el/strings.xml
+index 517774fb..1c2b77af 100644
+--- a/app/src/main/res/values-el/strings.xml
++++ b/app/src/main/res/values-el/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Αποτυχία της αυτόματης δημιουργίας αντιγράφων ασφαλείας του NotallyX</string>
+     <string name="auto_backup_last">Τελευταία δημιουργία αντιγράφου ασφαλείας</string>
+     <string name="auto_backup_on_save">Αυτόματη δημιουργία αντιγράφου ασφαλείας κατά την έξοδο Σημείωση</string>
+-    <string name="auto_backup_on_save_hint">Ενεργοποιώντας αυτή τη ρύθμιση, δημιουργείται αυτόματα ένα αντίγραφο ασφαλείας («NotallyX_AutoBackup.zip») στον καθορισμένο «Φάκελο αντιγράφων ασφαλείας» κάθε φορά που κλείνετε μια σημείωση.\nΛάβετε υπόψη ότι αυτό ενδέχεται να επηρεάσει την απόδοση</string>
++    <string name="auto_backup_on_save_hint">Ενεργοποιώντας αυτή τη ρύθμιση, δημιουργείται αυτόματα ένα αντίγραφο ασφαλείας («NotallyXSecure_AutoBackup.zip») στον καθορισμένο «Φάκελο αντιγράφων ασφαλείας» κάθε φορά που κλείνετε μια σημείωση.\nΛάβετε υπόψη ότι αυτό ενδέχεται να επηρεάσει την απόδοση</string>
+     <string name="auto_backup_skipped_files">Παραλείφθηκαν  τα συνημμένα αρχεία/εικόνες που λείπουν%1$d</string>
+     <string name="auto_backups_folder">Φάκελος «Αντίγραφα ασφαλείας»</string>
+     <string name="auto_backups_folder_hint">Φάκελος στον οποίο θα αποθηκεύονται όλα τα αυτόματα αντίγραφα ασφαλείας.\nΑν θέλετε να χρησιμοποιήσετε το Cloud-Storage/WebDAV για τα αντίγραφα ασφαλείας σας, διαβάστε την τεκμηρίωση (κάντε κλικ στο %1$s«»)</string>
+diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
+index ca4344c4..32337a32 100644
+--- a/app/src/main/res/values-es/strings.xml
++++ b/app/src/main/res/values-es/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Falló la copia de seguridad automática de Notallyx</string>
+     <string name="auto_backup_last">Última copia de seguridad</string>
+     <string name="auto_backup_on_save">Copia de seguridad automática al salir una nota</string>
+-    <string name="auto_backup_on_save_hint">Al habilitar esta opción, se crea automáticamente una copia de seguridad (\"NotallyX_AutoBackup.zip\") en la \"Directorio de copias de seguridad\" configurada cada vez que se guarda una nota.\nTenga en cuenta que esto puede afectar el rendimiento.</string>
++    <string name="auto_backup_on_save_hint">Al habilitar esta opción, se crea automáticamente una copia de seguridad (\"NotallyXSecure_AutoBackup.zip\") en la \"Directorio de copias de seguridad\" configurada cada vez que se guarda una nota.\nTenga en cuenta que esto puede afectar el rendimiento.</string>
+     <string name="auto_backup_skipped_files">Omitido %1$d ficheros o imágenes adjuntas ausentes</string>
+     <string name="auto_backups_folder">Directorio de copias de seguridad</string>
+     <string name="auto_backups_folder_hint">Carpeta donde se guardan las copias de seguridad automáticas.</string>
+diff --git a/app/src/main/res/values-fr/strings.xml b/app/src/main/res/values-fr/strings.xml
+index 48c48820..62b8aab2 100644
+--- a/app/src/main/res/values-fr/strings.xml
++++ b/app/src/main/res/values-fr/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">La sauvegarde automatique de NotallyX a échoué </string>
+     <string name="auto_backup_last">Dernière sauvegarde</string>
+     <string name="auto_backup_on_save">Sauvegarde automatique après avoir quitté la note</string>
+-    <string name="auto_backup_on_save_hint">En activant cette option, une sauvegarde (\"NotallyX_AutoBackup.zip\") est automatiquement créée dans le \"Dossier des sauvegardes\" configuré, à chaque fois qu\'une note est enregistrée.\nAttention, cela pourrait affecter les performances.</string>
++    <string name="auto_backup_on_save_hint">En activant cette option, une sauvegarde (\"NotallyXSecure_AutoBackup.zip\") est automatiquement créée dans le \"Dossier des sauvegardes\" configuré, à chaque fois qu\'une note est enregistrée.\nAttention, cela pourrait affecter les performances.</string>
+     <string name="auto_backup_skipped_files">%1$d fichiers/images joints manquants ont été ignorés</string>
+     <string name="auto_backups_folder">Dossier des sauvegardes</string>
+     <string name="auto_backups_folder_hint">Dossier dans lequel toutes les sauvegardes automatiques seront stockées.</string>
+diff --git a/app/src/main/res/values-hu/strings.xml b/app/src/main/res/values-hu/strings.xml
+index 514967cb..e64b04f3 100644
+--- a/app/src/main/res/values-hu/strings.xml
++++ b/app/src/main/res/values-hu/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">A NotallyX automatikus biztonsági mentése sikertelen volt</string>
+     <string name="auto_backup_last">Utolsó biztonsági mentés</string>
+     <string name="auto_backup_on_save">A program bezárásakor automatikusan készítsen biztonsági másolatot</string>
+-    <string name="auto_backup_on_save_hint">Ha ezt engedélyezed, akkor a beállított „Biztonsági másolatok mappa” mappában automatikusan létrejön egy biztonsági másolat („NotallyX_AutoBackup.zip”) minden alkalommal, amikor kilépsz egy jegyzetből.\nFigyelj arra, hogy ez befolyásolhatja a rendszer teljesítményét</string>
++    <string name="auto_backup_on_save_hint">Ha ezt engedélyezed, akkor a beállított „Biztonsági másolatok mappa” mappában automatikusan létrejön egy biztonsági másolat („NotallyXSecure_AutoBackup.zip”) minden alkalommal, amikor kilépsz egy jegyzetből.\nFigyelj arra, hogy ez befolyásolhatja a rendszer teljesítményét</string>
+     <string name="auto_backup_skipped_files">Kihagyva: %1$dhiányzó csatolt fájlok/képek</string>
+     <string name="auto_backups_folder">Biztonsági másolatok mappa</string>
+     <string name="auto_backups_folder_hint">Az a mappa, amelyben az összes automatikus biztonsági másolat tárolásra kerül.\nHa a biztonsági másolatokhoz felhőalapú tárhelyet vagy WebDAV-ot szeretne használni, kérjük, olvassa el a dokumentációt (kattintson a „” %1$sgombra)</string>
+diff --git a/app/src/main/res/values-id/strings.xml b/app/src/main/res/values-id/strings.xml
+index 34a5e41f..78178c18 100644
+--- a/app/src/main/res/values-id/strings.xml
++++ b/app/src/main/res/values-id/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup gagal</string>
+     <string name="auto_backup_last">Cadangan Terakhir</string>
+     <string name="auto_backup_on_save">Catat secara otomatis pencadangan saat keluar</string>
+-    <string name="auto_backup_on_save_hint">Dengan mengaktifkan fitur ini, salinan cadangan (\"NotallyX_AutoBackup.zip\") akan dibuat secara otomatis di \"Folder Cadangan\" yang telah dikonfigurasi setiap kali Anda menutup catatan.\nPerlu diperhatikan bahwa hal ini mungkin memengaruhi kinerja</string>
++    <string name="auto_backup_on_save_hint">Dengan mengaktifkan fitur ini, salinan cadangan (\"NotallyXSecure_AutoBackup.zip\") akan dibuat secara otomatis di \"Folder Cadangan\" yang telah dikonfigurasi setiap kali Anda menutup catatan.\nPerlu diperhatikan bahwa hal ini mungkin memengaruhi kinerja</string>
+     <string name="auto_backup_skipped_files">Dilewati  berkas/gambar terlampir %1$dtidak ditemukan</string>
+     <string name="auto_backups_folder">Folder Cadangan</string>
+     <string name="auto_backups_folder_hint">Folder tempat semua cadangan otomatis akan disimpan.\nJika Anda ingin menggunakan Penyimpanan Awan/WebDAV untuk cadangan Anda, silakan baca dokumentasinya (klik \"%1$s\")</string>
+diff --git a/app/src/main/res/values-it/strings.xml b/app/src/main/res/values-it/strings.xml
+index 12b8d306..67427bff 100644
+--- a/app/src/main/res/values-it/strings.xml
++++ b/app/src/main/res/values-it/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Backup automatico di NotallyX non riuscito</string>
+     <string name="auto_backup_last">Ultimo backup</string>
+     <string name="auto_backup_on_save">Backup automatico dopo l\'uscita dalla nota</string>
+-    <string name="auto_backup_on_save_hint">Abilitando questa opzione, un backup (NotallyX_AutoBackup.zip) verrà creato automaticamente nella \"Cartella di Backup\" configurata ogni volta che una nota viene salvata.\nTieni presente che questa operazione potrebbe influire sulle prestazioni</string>
++    <string name="auto_backup_on_save_hint">Abilitando questa opzione, un backup (NotallyXSecure_AutoBackup.zip) verrà creato automaticamente nella \"Cartella di Backup\" configurata ogni volta che una nota viene salvata.\nTieni presente che questa operazione potrebbe influire sulle prestazioni</string>
+     <string name="auto_backup_skipped_files">Saltati %1$d file/immagini allegati mancanti</string>
+     <string name="auto_backups_folder">Cartella backup</string>
+     <string name="auto_backups_folder_hint">Cartella in cui tutti i backup automatici verranno salvati.</string>
+diff --git a/app/src/main/res/values-ja/strings.xml b/app/src/main/res/values-ja/strings.xml
+index c4daa1d4..e16bfe5c 100644
+--- a/app/src/main/res/values-ja/strings.xml
++++ b/app/src/main/res/values-ja/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX 自動バックアップが失敗しました</string>
+     <string name="auto_backup_last">最後のバックアップ</string>
+     <string name="auto_backup_on_save">終了時に自動的にバックアップする</string>
+-    <string name="auto_backup_on_save_hint">この機能を有効にすると、ノートを閉じるたびに、設定された「バックアップフォルダ」にバックアップ（「NotallyX_AutoBackup.zip」）が自動的に作成されます。\nこれによりパフォーマンスに影響が出る可能性がある点にご注意ください。</string>
++    <string name="auto_backup_on_save_hint">この機能を有効にすると、ノートを閉じるたびに、設定された「バックアップフォルダ」にバックアップ（「NotallyXSecure_AutoBackup.zip」）が自動的に作成されます。\nこれによりパフォーマンスに影響が出る可能性がある点にご注意ください。</string>
+     <string name="auto_backup_skipped_files">スキップ　添付ファイル／画像%1$dが見つかりません</string>
+     <string name="auto_backups_folder">「バックアップ」フォルダ</string>
+     <string name="auto_backups_folder_hint">すべての自動バックアップが保存されるフォルダです。\nバックアップにクラウドストレージやWebDAVを使用する場合は、ドキュメントをお読みください（「%1$s」をクリックしてください）。</string>
+diff --git a/app/src/main/res/values-my/strings.xml b/app/src/main/res/values-my/strings.xml
+index 59dc6108..a591c702 100644
+--- a/app/src/main/res/values-my/strings.xml
++++ b/app/src/main/res/values-my/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX အလိုအလျောက် မိတ္တူသိမ်းဆည်းခြင်း မအောင်မြင်ပါ။</string>
+     <string name="auto_backup_last">နောက်ဆုံးကော်ပီ</string>
+     <string name="auto_backup_on_save">ထွက်သွားတဲ့အခါ Note ကို အလိုအလျောက် မိတ္တူသိမ်းဆည်းပါ။</string>
+-    <string name="auto_backup_on_save_hint">ဤအင်္ဂါရပ်ကို ဖွင့်ထားခြင်းဖြင့် မှတ်စုမှ ထွက်တိုင်း သတ်မှတ်ထားသော \"Backups Folder\" တွင် \"NotallyX_AutoBackup.zip\" ဟု အမည်ပေးထားသော မိတ္တူသိမ်းဆည်းမှုကို အလိုအလျောက် ဖန်တီးပေးပါသည်။ ထိုကြောင့် စွမ်းဆောင်ရည်အပေါ် သက်ရောက်နိုင်ကြောင်း သတိပြုပါ။</string>
++    <string name="auto_backup_on_save_hint">ဤအင်္ဂါရပ်ကို ဖွင့်ထားခြင်းဖြင့် မှတ်စုမှ ထွက်တိုင်း သတ်မှတ်ထားသော \"Backups Folder\" တွင် \"NotallyXSecure_AutoBackup.zip\" ဟု အမည်ပေးထားသော မိတ္တူသိမ်းဆည်းမှုကို အလိုအလျောက် ဖန်တီးပေးပါသည်။ ထိုကြောင့် စွမ်းဆောင်ရည်အပေါ် သက်ရောက်နိုင်ကြောင်း သတိပြုပါ။</string>
+     <string name="auto_backup_skipped_files">ချိတ်ဆက်ထားသော ဖိုင်များ/ပုံများ %1$dမတွေ့ပါ</string>
+     <string name="auto_backups_folder">ကော်ပီသိမ်းဆည်းထားသော ဖိုလ်ဒါ</string>
+     <string name="auto_backups_folder_hint">အလိုအလျောက် မိတ္တူသိမ်းဆည်းမှုများအားလုံးကို သိမ်းဆည်းမည့် ဖိုလ်ဒါ။\nသင့်မိတ္တူများအတွက် Cloud-Storage/WebDAV ကို အသုံးပြုလိုပါက၊ စာရွက်စာတမ်းများကို ဖတ်ရှုရန် (Cloud-Storage/WebDAV ကို%1$s နှိပ်ပါ)။</string>
+diff --git a/app/src/main/res/values-nb/strings.xml b/app/src/main/res/values-nb/strings.xml
+index 77313bf8..a47c151a 100644
+--- a/app/src/main/res/values-nb/strings.xml
++++ b/app/src/main/res/values-nb/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup mislyktes</string>
+     <string name="auto_backup_last">Siste sikkerhetskopiering</string>
+     <string name="auto_backup_on_save">Sikkerhetskopiering ved avslutning – Merk automatisk</string>
+-    <string name="auto_backup_on_save_hint">Når du aktiverer denne funksjonen, opprettes det automatisk en sikkerhetskopi («NotallyX_AutoBackup.zip») i den konfigurerte «Sikkerhetskopimappen» hver gang du lukker et notat.\nVær oppmerksom på at dette kan påvirke ytelsen</string>
++    <string name="auto_backup_on_save_hint">Når du aktiverer denne funksjonen, opprettes det automatisk en sikkerhetskopi («NotallyXSecure_AutoBackup.zip») i den konfigurerte «Sikkerhetskopimappen» hver gang du lukker et notat.\nVær oppmerksom på at dette kan påvirke ytelsen</string>
+     <string name="auto_backup_skipped_files">Oversprang manglende%1$d vedlegg/bilder</string>
+     <string name="auto_backups_folder">Sikkerhetskopimappen</string>
+     <string name="auto_backups_folder_hint">Mappen der alle automatiske sikkerhetskopier skal lagres.\nHvis du ønsker å bruke skylagring/WebDAV til sikkerhetskopiene dine, må du lese dokumentasjonen (klikk på %1$s«»)</string>
+diff --git a/app/src/main/res/values-nl/strings.xml b/app/src/main/res/values-nl/strings.xml
+index 157009f8..002d6afb 100644
+--- a/app/src/main/res/values-nl/strings.xml
++++ b/app/src/main/res/values-nl/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup is mislukt</string>
+     <string name="auto_backup_last">Laatste back-up</string>
+     <string name="auto_backup_on_save">Back-up bij afsluiten automatisch noteren</string>
+-    <string name="auto_backup_on_save_hint">Als je deze optie inschakelt, wordt er automatisch een back-up (\"NotallyX_AutoBackup.zip\") aangemaakt in de geconfigureerde \"Back-upmap\" telkens wanneer je een notitie sluit.\nHoud er rekening mee dat dit de prestaties kan beïnvloeden</string>
++    <string name="auto_backup_on_save_hint">Als je deze optie inschakelt, wordt er automatisch een back-up (\"NotallyXSecure_AutoBackup.zip\") aangemaakt in de geconfigureerde \"Back-upmap\" telkens wanneer je een notitie sluit.\nHoud er rekening mee dat dit de prestaties kan beïnvloeden</string>
+     <string name="auto_backup_skipped_files">Overgeslagen  %1$dontbrekende bijgevoegde bestanden/afbeeldingen</string>
+     <string name="auto_backups_folder">Map ‘Back-ups’</string>
+     <string name="auto_backups_folder_hint">Map waarin alle automatische back-ups worden opgeslagen.\nAls je Cloud-Storage/WebDAV wilt gebruiken voor je back-ups, lees dan de documentatie (klik op %1$s„”)</string>
+diff --git a/app/src/main/res/values-pl/strings.xml b/app/src/main/res/values-pl/strings.xml
+index 1ff84147..4e122d1f 100644
+--- a/app/src/main/res/values-pl/strings.xml
++++ b/app/src/main/res/values-pl/strings.xml
+@@ -33,7 +33,7 @@
+     <string name="auto_backup_failed">Automatyczna kopia zapasowa NotallyX nie powiodła się</string>
+     <string name="auto_backup_last">Ostatnia kopia zapasowa</string>
+     <string name="auto_backup_on_save">Kopia zapasowa po wyjściu z notatki</string>
+-    <string name="auto_backup_on_save_hint">Po włączeniu tej opcji kopia zapasowa („NotallyX_AutoBackup.zip”) jest automatycznie tworzona w skonfigurowanym „Folderze kopii zapasowych” za każdym razem, gdy zapisywana jest notatka.\nPamiętaj, że może mieć to wpływ na wydajność</string>
++    <string name="auto_backup_on_save_hint">Po włączeniu tej opcji kopia zapasowa („NotallyXSecure_AutoBackup.zip”) jest automatycznie tworzona w skonfigurowanym „Folderze kopii zapasowych” za każdym razem, gdy zapisywana jest notatka.\nPamiętaj, że może mieć to wpływ na wydajność</string>
+     <string name="auto_backup_skipped_files">Pominięto %1$d brakujących dodanych plików/obrazów</string>
+     <string name="auto_backups_folder">Folder kopii zapasowych</string>
+     <string name="auto_backups_folder_hint">Folder, w którym będą przechowywane wszystkie automatyczne kopie zapasowe.</string>
+diff --git a/app/src/main/res/values-pt-rBR/strings.xml b/app/src/main/res/values-pt-rBR/strings.xml
+index d161d328..fbc5d696 100644
+--- a/app/src/main/res/values-pt-rBR/strings.xml
++++ b/app/src/main/res/values-pt-rBR/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Falha no backup automático do NotallyX</string>
+     <string name="auto_backup_last">Último Backup</string>
+     <string name="auto_backup_on_save">Backup automático ao sair da nota</string>
+-    <string name="auto_backup_on_save_hint">Ao ativar essa opção, um backup (\"NotallyX_AutoBackup.zip\") será criado automaticamente na \"Pasta de Backups\" sempre que você sair de uma nota.\nIsso pode afetar o desempenho.</string>
++    <string name="auto_backup_on_save_hint">Ao ativar essa opção, um backup (\"NotallyXSecure_AutoBackup.zip\") será criado automaticamente na \"Pasta de Backups\" sempre que você sair de uma nota.\nIsso pode afetar o desempenho.</string>
+     <string name="auto_backup_skipped_files">Ignorados: arquivos/imagens anexados %1$dausentes</string>
+     <string name="auto_backups_folder">Pasta de Backups</string>
+     <string name="auto_backups_folder_hint">Pasta na qual todos os backups automáticos vão ser salvos.\nSe você quiser usar algum Cloud-Storage/WebDAV para seus Backups, por favor, leia a documentação (click \"%1$s\")</string>
+diff --git a/app/src/main/res/values-pt-rPT/strings.xml b/app/src/main/res/values-pt-rPT/strings.xml
+index 03dafb60..0ab962a7 100644
+--- a/app/src/main/res/values-pt-rPT/strings.xml
++++ b/app/src/main/res/values-pt-rPT/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Falha no backup automático do NotallyX</string>
+     <string name="auto_backup_last">Último backup</string>
+     <string name="auto_backup_on_save">Fazer cópia de segurança ao sair - Anotar automaticamente</string>
+-    <string name="auto_backup_on_save_hint">Ao ativar esta opção, é criada automaticamente uma cópia de segurança («NotallyX_AutoBackup.zip») na «Pasta de Cópias de Segurança» configurada sempre que se sair de uma nota.\nTenha em atenção que isto poderá afetar o desempenho</string>
++    <string name="auto_backup_on_save_hint">Ao ativar esta opção, é criada automaticamente uma cópia de segurança («NotallyXSecure_AutoBackup.zip») na «Pasta de Cópias de Segurança» configurada sempre que se sair de uma nota.\nTenha em atenção que isto poderá afetar o desempenho</string>
+     <string name="auto_backup_skipped_files">Ignorados: ficheiros/imagens anexados em falta%1$d</string>
+     <string name="auto_backups_folder">Pasta «Backups»</string>
+     <string name="auto_backups_folder_hint">Pasta na qual serão guardadas todas as cópias de segurança automáticas.\nSe pretender utilizar o armazenamento na nuvem/WebDAV para as suas cópias de segurança, consulte a documentação (clique em %1$s«»)</string>
+diff --git a/app/src/main/res/values-ro/strings.xml b/app/src/main/res/values-ro/strings.xml
+index 196ed018..b2ccc3b4 100644
+--- a/app/src/main/res/values-ro/strings.xml
++++ b/app/src/main/res/values-ro/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Copierea de rezervă automată NotallyX a eșuat</string>
+     <string name="auto_backup_last">Ultima copie de rezervă</string>
+     <string name="auto_backup_on_save">Copiere de rezervă automată la ieșire</string>
+-    <string name="auto_backup_on_save_hint">Prin activarea acestei opțiuni, o copie de rezervă („NotallyX_AutoBackup.zip”) este creată automat în dosarul configurat „Copii de rezervă” de fiecare dată când ieși dintr-o notă.\nReține că acest lucru ar putea afecta performanța.</string>
++    <string name="auto_backup_on_save_hint">Prin activarea acestei opțiuni, o copie de rezervă („NotallyXSecure_AutoBackup.zip”) este creată automat în dosarul configurat „Copii de rezervă” de fiecare dată când ieși dintr-o notă.\nReține că acest lucru ar putea afecta performanța.</string>
+     <string name="auto_backup_skipped_files">S-au omis fișierele/imaginile atașate lipsă%1$d</string>
+     <string name="auto_backups_folder">Dosar copii de rezervă</string>
+     <string name="auto_backups_folder_hint">Dosarul în care vor fi stocate toate copiile de rezervă automate.</string>
+diff --git a/app/src/main/res/values-ru/strings.xml b/app/src/main/res/values-ru/strings.xml
+index dd9a45e0..0024172d 100644
+--- a/app/src/main/res/values-ru/strings.xml
++++ b/app/src/main/res/values-ru/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="auto_backup_failed">Сбой авторезервирования NotallyX</string>
+     <string name="auto_backup_last">Последняя резервная копия</string>
+     <string name="auto_backup_on_save">Создавать резервную копию при выходе (авто)</string>
+-    <string name="auto_backup_on_save_hint">При включении этой функции в папке резервных копий (Папка резервных копий) автоматически создаётся архив NotallyX_AutoBackup.zip при выходе из заметки.\nЭто может повлиять на производительность</string>
++    <string name="auto_backup_on_save_hint">При включении этой функции в папке резервных копий (Папка резервных копий) автоматически создаётся архив NotallyXSecure_AutoBackup.zip при выходе из заметки.\nЭто может повлиять на производительность</string>
+     <string name="auto_backup_skipped_files">Пропущены  отсутствующие%1$d вложения/изображения</string>
+     <string name="auto_backups_folder">Папка резервных копий</string>
+     <string name="auto_backups_folder_hint">Папка, в которой будут храниться резервные копии</string>
+diff --git a/app/src/main/res/values-sk/strings.xml b/app/src/main/res/values-sk/strings.xml
+index 4b71d422..b80cd29c 100644
+--- a/app/src/main/res/values-sk/strings.xml
++++ b/app/src/main/res/values-sk/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Zlyhalo automatické zálohovanie NotallyX</string>
+     <string name="auto_backup_last">Posledná záloha</string>
+     <string name="auto_backup_on_save">Zálohovanie pri ukončení – automatická poznámka</string>
+-    <string name="auto_backup_on_save_hint">Ak túto funkciu povolíte, pri každom zatvorení poznámky sa automaticky vytvorí záloha („NotallyX_AutoBackup.zip“) v nakonfigurovanom „priečinku so zálohami“.\nMajte na pamäti, že to môže ovplyvniť výkon</string>
++    <string name="auto_backup_on_save_hint">Ak túto funkciu povolíte, pri každom zatvorení poznámky sa automaticky vytvorí záloha („NotallyXSecure_AutoBackup.zip“) v nakonfigurovanom „priečinku so zálohami“.\nMajte na pamäti, že to môže ovplyvniť výkon</string>
+     <string name="auto_backup_skipped_files">Preskočené – chýbajúce%1$d priložené súbory/obrázky</string>
+     <string name="auto_backups_folder">Zložka záloh</string>
+     <string name="auto_backups_folder_hint">Zložka, v ktorej budú uložené všetky automatické zálohy.\nAk chcete na zálohovanie použiť cloudové úložisko alebo WebDAV, prečítajte si prosím dokumentáciu (kliknite na „“%1$s)</string>
+diff --git a/app/src/main/res/values-sl/strings.xml b/app/src/main/res/values-sl/strings.xml
+index fa842c46..aa7b0a4a 100644
+--- a/app/src/main/res/values-sl/strings.xml
++++ b/app/src/main/res/values-sl/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup ni uspel</string>
+     <string name="auto_backup_last">Zadnja varnostna kopija</string>
+     <string name="auto_backup_on_save">Samodejna varnostna kopija ob izhodu</string>
+-    <string name="auto_backup_on_save_hint">Če to omogočite, se ob zaprtju vsake opombe samodejno ustvari varnostna kopija („NotallyX_AutoBackup.zip“) v nastavljeni „mapi za varnostne kopije“.\nUpoštevajte, da to lahko vpliva na zmogljivost programa</string>
++    <string name="auto_backup_on_save_hint">Če to omogočite, se ob zaprtju vsake opombe samodejno ustvari varnostna kopija („NotallyXSecure_AutoBackup.zip“) v nastavljeni „mapi za varnostne kopije“.\nUpoštevajte, da to lahko vpliva na zmogljivost programa</string>
+     <string name="auto_backup_skipped_files">Preskočeno: %1$dmanjkajoče priložene datoteke/slike</string>
+     <string name="auto_backups_folder">Mapa z varnostnimi kopijami</string>
+     <string name="auto_backups_folder_hint">Mapa, v kateri bodo shranjene vse samodejne varnostne kopije.\nČe želite za varnostne kopije uporabiti shranjevanje v oblaku/WebDAV, preberite dokumentacijo (kliknite „%1$s”)</string>
+diff --git a/app/src/main/res/values-sv/strings.xml b/app/src/main/res/values-sv/strings.xml
+index 402c3f26..b82a0279 100644
+--- a/app/src/main/res/values-sv/strings.xml
++++ b/app/src/main/res/values-sv/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup misslyckades</string>
+     <string name="auto_backup_last">Senaste säkerhetskopiering</string>
+     <string name="auto_backup_on_save">Säkerhetskopiera vid avslutning – notera automatiskt</string>
+-    <string name="auto_backup_on_save_hint">Om du aktiverar denna funktion skapas automatiskt en säkerhetskopia (”NotallyX_AutoBackup.zip”) i den konfigurerade ”säkerhetskopieringsmappen” varje gång du stänger en anteckning.\nTänk på att detta kan påverka prestandan</string>
++    <string name="auto_backup_on_save_hint">Om du aktiverar denna funktion skapas automatiskt en säkerhetskopia (”NotallyXSecure_AutoBackup.zip”) i den konfigurerade ”säkerhetskopieringsmappen” varje gång du stänger en anteckning.\nTänk på att detta kan påverka prestandan</string>
+     <string name="auto_backup_skipped_files">Hoppade över  saknade%1$d bifogade filer/bilder</string>
+     <string name="auto_backups_folder">Mappen ”Backups”</string>
+     <string name="auto_backups_folder_hint">Mapp där alla automatiska säkerhetskopior kommer att sparas.\nOm du vill använda molnlagring/WebDAV för dina säkerhetskopior, läs dokumentationen (klicka på %1$s””)</string>
+diff --git a/app/src/main/res/values-tr/strings.xml b/app/src/main/res/values-tr/strings.xml
+index 7801218a..1d9a26eb 100644
+--- a/app/src/main/res/values-tr/strings.xml
++++ b/app/src/main/res/values-tr/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX Otomatik Yedekleme işlemi başarısız oldu</string>
+     <string name="auto_backup_last">Son Yedekleme</string>
+     <string name="auto_backup_on_save">Çıkışta yedekleme Notu otomatik olarak</string>
+-    <string name="auto_backup_on_save_hint">Bu özelliği etkinleştirdiğinizde, bir nottan her çıktığınızda yapılandırılmış “Yedekleme Klasörü”nde otomatik olarak bir yedek (“NotallyX_AutoBackup.zip”) oluşturulur.\nBunun performansı etkileyebileceğini lütfen unutmayın</string>
++    <string name="auto_backup_on_save_hint">Bu özelliği etkinleştirdiğinizde, bir nottan her çıktığınızda yapılandırılmış “Yedekleme Klasörü”nde otomatik olarak bir yedek (“NotallyXSecure_AutoBackup.zip”) oluşturulur.\nBunun performansı etkileyebileceğini lütfen unutmayın</string>
+     <string name="auto_backup_skipped_files">Atlandı  ekli dosyalar/resimler %1$deksik</string>
+     <string name="auto_backups_folder">Yedekler Klasörü</string>
+     <string name="auto_backups_folder_hint">Tüm otomatik yedeklemelerin depolanacağı klasör.\nYedeklemeleriniz için Bulut Depolama/WebDAV kullanmak istiyorsanız, lütfen belgeleri okuyun (\"%1$s\" düğmesine tıklayın)</string>
+diff --git a/app/src/main/res/values-uk/strings.xml b/app/src/main/res/values-uk/strings.xml
+index fe1ab0cc..5bc8f4e2 100644
+--- a/app/src/main/res/values-uk/strings.xml
++++ b/app/src/main/res/values-uk/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">Збій автоматичного резервного копіювання NotallyX</string>
+     <string name="auto_backup_last">Останнє резервне копіювання</string>
+     <string name="auto_backup_on_save">Автоматично створювати резервну копію при виході з додатка</string>
+-    <string name="auto_backup_on_save_hint">Якщо ввімкнути цей параметр, резервна копія («NotallyX_AutoBackup.zip») автоматично створюватиметься у вибраній папці щоразу при виході з нотатки.\nЗверніть увагу: це може вплинути на продуктивність пристрою</string>
++    <string name="auto_backup_on_save_hint">Якщо ввімкнути цей параметр, резервна копія («NotallyXSecure_AutoBackup.zip») автоматично створюватиметься у вибраній папці щоразу при виході з нотатки.\nЗверніть увагу: це може вплинути на продуктивність пристрою</string>
+     <string name="auto_backup_skipped_files">Пропущено відсутніх вкладень (файлів/зображень): %1$d</string>
+     <string name="auto_backups_folder">Папка резервних копій</string>
+     <string name="auto_backups_folder_hint">Папка, у якій зберігатимуться всі автоматичні резервні копії.\nЯкщо ви хочете використовувати хмарне сховище або WebDAV, ознайомтеся з документацією (натисніть \"%1$s\")</string>
+diff --git a/app/src/main/res/values-vi/strings.xml b/app/src/main/res/values-vi/strings.xml
+index d23e3e06..6625a03f 100644
+--- a/app/src/main/res/values-vi/strings.xml
++++ b/app/src/main/res/values-vi/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX tự động sao lưu thất bại</string>
+     <string name="auto_backup_last">Sao lưu gần nhất</string>
+     <string name="auto_backup_on_save">Sao lưu tự động khi thoát ghi chú</string>
+-    <string name="auto_backup_on_save_hint">Bật chế độ này, một bản sao lưu (\"NotallyX_AutoBackup.zip\") được tự động tạo ra trong phần \"Thư mục sao lưu\" đã cài đặt mỗi khi thoát khỏi một ghi chú.\nChú ý điều này có thể ảnh hưởng hiệu suất hoạt động ứng dụng</string>
++    <string name="auto_backup_on_save_hint">Bật chế độ này, một bản sao lưu (\"NotallyXSecure_AutoBackup.zip\") được tự động tạo ra trong phần \"Thư mục sao lưu\" đã cài đặt mỗi khi thoát khỏi một ghi chú.\nChú ý điều này có thể ảnh hưởng hiệu suất hoạt động ứng dụng</string>
+     <string name="auto_backup_skipped_files">Bỏ qua %1$d tệp/ảnh đính kèm bị thiếu</string>
+     <string name="auto_backups_folder">Thư mục sao lưu</string>
+     <string name="auto_backups_folder_hint">Thư mục chứa các bản sao lưu.\nNếu bạn muốn dùng lưu trữ đám mây/WebDAV, hãy đọc hướng dẫn (ấn \"%1$s\")</string>
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 009a5701..f06dc88d 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX 自动备份失败了</string>
+     <string name="auto_backup_last">上次备份</string>
+     <string name="auto_backup_on_save">保存笔记时自动备份</string>
+-    <string name="auto_backup_on_save_hint">启用本选项后，每当退出笔记时都会在所配置的”备份文件夹“中自动创建一个备份文件（”NotallyX_AutoBackup.zip）。请注意这可能影响性能</string>
++    <string name="auto_backup_on_save_hint">启用本选项后，每当退出笔记时都会在所配置的”备份文件夹“中自动创建一个备份文件（”NotallyXSecure_AutoBackup.zip）。请注意这可能影响性能</string>
+     <string name="auto_backup_skipped_files">跳过了 %1$d 个缺失的附加文件/图片</string>
+     <string name="auto_backups_folder">备份文件夹</string>
+     <string name="auto_backups_folder_hint">保存所有自动备份文件的文件夹。如果要对备份使用云存储/WebDAV，请阅读文档（单击“%1$s”）</string>
+diff --git a/app/src/main/res/values-zh-rTW/strings.xml b/app/src/main/res/values-zh-rTW/strings.xml
+index 44b4c191..f4823ff3 100644
+--- a/app/src/main/res/values-zh-rTW/strings.xml
++++ b/app/src/main/res/values-zh-rTW/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="auto_backup_failed">NotallyX自動備份失敗</string>
+     <string name="auto_backup_last">最近的備份</string>
+     <string name="auto_backup_on_save">筆記上的備份會自動儲存</string>
+-    <string name="auto_backup_on_save_hint">透過啟用此功能，每當儲存筆記時，都會在選擇的\"備份資料夾\"中自動建立備份(\"NotallyX_AutoBackup.zip\")。\n請注意這可能會影響效能</string>
++    <string name="auto_backup_on_save_hint">透過啟用此功能，每當儲存筆記時，都會在選擇的\"備份資料夾\"中自動建立備份(\"NotallyXSecure_AutoBackup.zip\")。\n請注意這可能會影響效能</string>
+     <string name="auto_backup_skipped_files">已跳過　缺少%1$d附件／圖片</string>
+     <string name="auto_backups_folder">備份資料夾</string>
+     <string name="auto_backups_folder_hint">所有自動備份都儲存於其中的資料夾。</string>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 7cedc537..90362245 100644
+index 7cedc537..9487cead 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="auto_backup_failed">NotallyX Auto Backup failed</string>
+     <string name="auto_backup_last">Last Backup</string>
+     <string name="auto_backup_on_save">Backup on exit Note automatically</string>
+-    <string name="auto_backup_on_save_hint">By enabling this, a backup (\"NotallyX_AutoBackup.zip\") is automatically created in the configured \"Backups Folder\" whenever a note is exited.\nBe aware this might affect performance</string>
++    <string name="auto_backup_on_save_hint">By enabling this, a backup (\"NotallyXSecure_AutoBackup.zip\") is automatically created in the configured \"Backups Folder\" whenever a note is exited.\nBe aware this might affect performance</string>
+     <string name="auto_backup_skipped_files">Skipped %1$d missing attached files/images</string>
+     <string name="auto_backups_folder">Backups Folder</string>
+     <string name="auto_backups_folder_hint">Folder in which all auto backups will be stored in.\nIf you want to use Cloud-Storage/WebDAV for your backups, please read the docs (click \"%1$s\")</string>
 @@ -434,4 +434,19 @@
      <string name="yearly">Yearly</string>
      <string name="years">Years</string>
