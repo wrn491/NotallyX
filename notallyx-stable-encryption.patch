@@ -318,7 +318,7 @@ index 60e6b666..6e5d8bd2 100644
              body =
                  Editable.Factory.getInstance().newEditable(baseNote.text).apply {
 diff --git a/app/src/main/java/com/philkes/notallyx/presentation/activity/note/EditTextPlainActivity.kt b/app/src/main/java/com/philkes/notallyx/presentation/activity/note/EditTextPlainActivity.kt
-index 37f338b8..ee68f554 100644
+index 37f338b8..53d4dcd6 100644
 --- a/app/src/main/java/com/philkes/notallyx/presentation/activity/note/EditTextPlainActivity.kt
 +++ b/app/src/main/java/com/philkes/notallyx/presentation/activity/note/EditTextPlainActivity.kt
 @@ -6,15 +6,19 @@ import android.content.Intent.ACTION_CREATE_DOCUMENT
@@ -362,7 +362,7 @@ index 37f338b8..ee68f554 100644
      override fun onCreate(savedInstanceState: Bundle?) {
          // Store the original URI if this is a txt file being opened
          if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
-@@ -91,6 +102,99 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
+@@ -91,6 +102,101 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
                  showKeyboard(this)
              }
          }
@@ -392,6 +392,7 @@ index 37f338b8..ee68f554 100644
 +                    showContent("")
 +                    askPassword(content, R.string.decrypt_file_hint)
 +                } else {
++                    showContent(content)
 +                    isReady = true
 +                }
 +            } catch (e: Exception) {
@@ -432,8 +433,9 @@ index 37f338b8..ee68f554 100644
 +                    withContext(Dispatchers.Default) {
 +                        TextEncryption.decrypt(encrypted, password)
 +                    }
-+                showContent(text)
++                // Set first, so that crash recovery never stores the decrypted text
 +                filePassword = password
++                showContent(text)
 +                isReady = true
 +            } catch (e: Exception) {
 +                askPassword(encrypted, R.string.decrypt_failed)
@@ -462,7 +464,7 @@ index 37f338b8..ee68f554 100644
      }
  
      override fun toggleCanEdit(mode: NoteViewMode) {}
-@@ -174,16 +278,16 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
+@@ -174,16 +280,16 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
          binding.BottomAppBarRight.apply {
              removeAllViews()
              addIconButton(R.string.save, R.drawable.save, colorInt) {
@@ -488,7 +490,7 @@ index 37f338b8..ee68f554 100644
          }
          setBottomAppBarColor(colorInt)
      }
-@@ -203,13 +307,24 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
+@@ -203,13 +309,24 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
      }
  
      private fun saveToUri(uri: Uri) {
@@ -514,7 +516,7 @@ index 37f338b8..ee68f554 100644
                  }
                  originalFileUri.value = uri
                  showToast(R.string.saved_to_device)
-@@ -226,6 +341,7 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
+@@ -226,6 +343,7 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
      // We can't override createNoteTypeActions, so we'll add a button to convert to regular note
      // in the bottom menu instead
      private fun convertToTextNote() {
