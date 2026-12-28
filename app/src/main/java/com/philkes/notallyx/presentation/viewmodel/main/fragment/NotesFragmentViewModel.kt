@@ -47,6 +47,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
     BaseViewModel(app, preferences) {
 
     lateinit var selectedExportMimeType: ExportMimeType
+    var encryptExport = false
 
     val imageRoot
         get() = app.getCurrentImagesDirectory()
@@ -238,6 +239,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
                                     actionMode.close(true)
                                 }
                             },
+                        encrypt = encryptExport,
                     )
                 }
                 else -> {
@@ -246,6 +248,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
                         note,
                         DocumentFile.fromSingleUri(app, fileUri)!!,
                         selectedExportMimeType,
+                        encryptExport,
                     )
                     actionMode.close(true)
                     val message = app.getQuantityString(R.plurals.exported_notes, 1)
@@ -266,6 +269,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
             progress.value = ExportNotesProgress(inProgress = false)
             app.showToast(R.string.something_went_wrong)
         }
+        val encrypt = encryptExport
         viewModelScope.launch(exceptionHandler) {
             val counter = AtomicInteger(0)
             progress.value = ExportNotesProgress(total = notes.size)
@@ -300,6 +304,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
                                         progress.value = ExportNotesProgress(inProgress = false)
                                     }
                                 },
+                            encrypt = encrypt,
                         )
                     }
                 }
@@ -313,6 +318,7 @@ class NotesFragmentViewModel(app: Application, preferences: NotallyXPreferences)
                             progress = progress,
                             counter = counter,
                             total = notes.size,
+                            encrypt = encrypt,
                         )
                     }
                     actionMode.close(true)

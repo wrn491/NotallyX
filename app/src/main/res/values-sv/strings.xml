@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup misslyckades</string>
     <string name="auto_backup_last">Senaste säkerhetskopiering</string>
     <string name="auto_backup_on_save">Säkerhetskopiera vid avslutning – notera automatiskt</string>
-    <string name="auto_backup_on_save_hint">Om du aktiverar denna funktion skapas automatiskt en säkerhetskopia (”NotallyX_AutoBackup.zip”) i den konfigurerade ”säkerhetskopieringsmappen” varje gång du stänger en anteckning.\nTänk på att detta kan påverka prestandan</string>
+    <string name="auto_backup_on_save_hint">Om du aktiverar denna funktion skapas automatiskt en säkerhetskopia (”NotallyXSecure_AutoBackup.zip”) i den konfigurerade ”säkerhetskopieringsmappen” varje gång du stänger en anteckning.\nTänk på att detta kan påverka prestandan</string>
     <string name="auto_backup_skipped_files">Hoppade över  saknade%1$d bifogade filer/bilder</string>
     <string name="auto_backups_folder">Mappen ”Backups”</string>
     <string name="auto_backups_folder_hint">Mapp där alla automatiska säkerhetskopior kommer att sparas.\nOm du vill använda molnlagring/WebDAV för dina säkerhetskopior, läs dokumentationen (klicka på %1$s””)</string>

@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">Збій автоматичного резервного копіювання NotallyX</string>
     <string name="auto_backup_last">Останнє резервне копіювання</string>
     <string name="auto_backup_on_save">Автоматично створювати резервну копію при виході з додатка</string>
-    <string name="auto_backup_on_save_hint">Якщо ввімкнути цей параметр, резервна копія («NotallyX_AutoBackup.zip») автоматично створюватиметься у вибраній папці щоразу при виході з нотатки.\nЗверніть увагу: це може вплинути на продуктивність пристрою</string>
+    <string name="auto_backup_on_save_hint">Якщо ввімкнути цей параметр, резервна копія («NotallyXSecure_AutoBackup.zip») автоматично створюватиметься у вибраній папці щоразу при виході з нотатки.\nЗверніть увагу: це може вплинути на продуктивність пристрою</string>
     <string name="auto_backup_skipped_files">Пропущено відсутніх вкладень (файлів/зображень): %1$d</string>
     <string name="auto_backups_folder">Папка резервних копій</string>
     <string name="auto_backups_folder_hint">Папка, у якій зберігатимуться всі автоматичні резервні копії.\nЯкщо ви хочете використовувати хмарне сховище або WebDAV, ознайомтеся з документацією (натисніть \"%1$s\")</string>

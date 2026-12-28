@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">Zlyhalo automatické zálohovanie NotallyX</string>
     <string name="auto_backup_last">Posledná záloha</string>
     <string name="auto_backup_on_save">Zálohovanie pri ukončení – automatická poznámka</string>
-    <string name="auto_backup_on_save_hint">Ak túto funkciu povolíte, pri každom zatvorení poznámky sa automaticky vytvorí záloha („NotallyX_AutoBackup.zip“) v nakonfigurovanom „priečinku so zálohami“.\nMajte na pamäti, že to môže ovplyvniť výkon</string>
+    <string name="auto_backup_on_save_hint">Ak túto funkciu povolíte, pri každom zatvorení poznámky sa automaticky vytvorí záloha („NotallyXSecure_AutoBackup.zip“) v nakonfigurovanom „priečinku so zálohami“.\nMajte na pamäti, že to môže ovplyvniť výkon</string>
     <string name="auto_backup_skipped_files">Preskočené – chýbajúce%1$d priložené súbory/obrázky</string>
     <string name="auto_backups_folder">Zložka záloh</string>
     <string name="auto_backups_folder_hint">Zložka, v ktorej budú uložené všetky automatické zálohy.\nAk chcete na zálohovanie použiť cloudové úložisko alebo WebDAV, prečítajte si prosím dokumentáciu (kliknite na „“%1$s)</string>

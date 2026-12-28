@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup ni uspel</string>
     <string name="auto_backup_last">Zadnja varnostna kopija</string>
     <string name="auto_backup_on_save">Samodejna varnostna kopija ob izhodu</string>
-    <string name="auto_backup_on_save_hint">Če to omogočite, se ob zaprtju vsake opombe samodejno ustvari varnostna kopija („NotallyX_AutoBackup.zip“) v nastavljeni „mapi za varnostne kopije“.\nUpoštevajte, da to lahko vpliva na zmogljivost programa</string>
+    <string name="auto_backup_on_save_hint">Če to omogočite, se ob zaprtju vsake opombe samodejno ustvari varnostna kopija („NotallyXSecure_AutoBackup.zip“) v nastavljeni „mapi za varnostne kopije“.\nUpoštevajte, da to lahko vpliva na zmogljivost programa</string>
     <string name="auto_backup_skipped_files">Preskočeno: %1$dmanjkajoče priložene datoteke/slike</string>
     <string name="auto_backups_folder">Mapa z varnostnimi kopijami</string>
     <string name="auto_backups_folder_hint">Mapa, v kateri bodo shranjene vse samodejne varnostne kopije.\nČe želite za varnostne kopije uporabiti shranjevanje v oblaku/WebDAV, preberite dokumentacijo (kliknite „%1$s”)</string>

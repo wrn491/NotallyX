@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup is mislukt</string>
     <string name="auto_backup_last">Laatste back-up</string>
     <string name="auto_backup_on_save">Back-up bij afsluiten automatisch noteren</string>
-    <string name="auto_backup_on_save_hint">Als je deze optie inschakelt, wordt er automatisch een back-up (\"NotallyX_AutoBackup.zip\") aangemaakt in de geconfigureerde \"Back-upmap\" telkens wanneer je een notitie sluit.\nHoud er rekening mee dat dit de prestaties kan beïnvloeden</string>
+    <string name="auto_backup_on_save_hint">Als je deze optie inschakelt, wordt er automatisch een back-up (\"NotallyXSecure_AutoBackup.zip\") aangemaakt in de geconfigureerde \"Back-upmap\" telkens wanneer je een notitie sluit.\nHoud er rekening mee dat dit de prestaties kan beïnvloeden</string>
     <string name="auto_backup_skipped_files">Overgeslagen  %1$dontbrekende bijgevoegde bestanden/afbeeldingen</string>
     <string name="auto_backups_folder">Map ‘Back-ups’</string>
     <string name="auto_backups_folder_hint">Map waarin alle automatische back-ups worden opgeslagen.\nAls je Cloud-Storage/WebDAV wilt gebruiken voor je back-ups, lees dan de documentatie (klik op %1$s„”)</string>

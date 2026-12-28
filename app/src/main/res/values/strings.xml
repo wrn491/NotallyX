@@ -30,7 +30,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup failed</string>
     <string name="auto_backup_last">Last Backup</string>
     <string name="auto_backup_on_save">Backup on exit Note automatically</string>
-    <string name="auto_backup_on_save_hint">By enabling this, a backup (\"NotallyX_AutoBackup.zip\") is automatically created in the configured \"Backups Folder\" whenever a note is exited.\nBe aware this might affect performance</string>
+    <string name="auto_backup_on_save_hint">By enabling this, a backup (\"NotallyXSecure_AutoBackup.zip\") is automatically created in the configured \"Backups Folder\" whenever a note is exited.\nBe aware this might affect performance</string>
     <string name="auto_backup_skipped_files">Skipped %1$d missing attached files/images</string>
     <string name="auto_backups_folder">Backups Folder</string>
     <string name="auto_backups_folder_hint">Folder in which all auto backups will be stored in.\nIf you want to use Cloud-Storage/WebDAV for your backups, please read the docs (click \"%1$s\")</string>
@@ -434,4 +434,19 @@
     <string name="yearly">Yearly</string>
     <string name="years">Years</string>
     <string name="your_notes_associated">Your notes attached to this label will not be deleted</string>
+    <string name="export_encryption" translatable="false">Export encryption</string>
+    <string name="export_encryption_hint" translatable="false">Used to encrypt exported notes. File names are not encrypted. A forgotten password cannot be recovered.</string>
+    <string name="export_encryption_question" translatable="false">Protect the exported files with your export password?</string>
+    <string name="encrypt" translatable="false">Encrypt</string>
+    <string name="do_not_encrypt" translatable="false">Don’t encrypt</string>
+    <string name="password_is_set" translatable="false">Password is set</string>
+    <string name="password" translatable="false">Password</string>
+    <string name="password_repeat" translatable="false">Repeat password</string>
+    <string name="change_password" translatable="false">Change password</string>
+    <string name="disable_encryption" translatable="false">Disable</string>
+    <string name="decrypt_file" translatable="false">Encrypted file</string>
+    <string name="decrypt_file_hint" translatable="false">Enter the password this file was exported with.</string>
+    <string name="decrypt_failed" translatable="false">Could not decrypt. Check the password. The file may also be damaged.</string>
+    <string name="save_encrypted_as_copy" translatable="false">Encrypted files are saved as a new copy, to keep the original safe</string>
+    <string name="export_password_unsupported_pdf" translatable="false">This password has characters PDF does not support (e.g. emojis).</string>
 </resources>

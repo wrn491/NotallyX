@@ -199,6 +199,10 @@
           layout="@layout/preference" />
 
         <include
+          android:id="@+id/ExportPassword"
+          layout="@layout/preference" />
+
+        <include
           android:id="@+id/SecureFlag"
           layout="@layout/preference" />
 

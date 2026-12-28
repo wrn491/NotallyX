@@ -30,7 +30,7 @@
     <string name="auto_backup_failed">La còpia de seguretat automàtica de NotallyX ha fallat</string>
     <string name="auto_backup_last">Última còpia de seguretat</string>
     <string name="auto_backup_on_save">Fer còpia de seguretat automàticament al sortir d’una nota</string>
-    <string name="auto_backup_on_save_hint">En activar aquesta opció, una còpia de seguretat (\"NotallyX_AutoBackup.zip\") es crea automàticament en la carpeta de còpies de seguretat configurada en sortir d’una nota.\nTingues en compte que pot afectar al rendiment</string>
+    <string name="auto_backup_on_save_hint">En activar aquesta opció, una còpia de seguretat (\"NotallyXSecure_AutoBackup.zip\") es crea automàticament en la carpeta de còpies de seguretat configurada en sortir d’una nota.\nTingues en compte que pot afectar al rendiment</string>
     <string name="auto_backup_skipped_files">%1$d fitxers/imatges no trobats s’han saltat</string>
     <string name="auto_backups_folder">Carpeta de còpies de seguretat</string>
     <string name="auto_backups_folder_hint">Carpeta en la que es guardaran les còpies de seguretat automàtiques\nSi vols utilitzar emmagatzematge al núvol/WebDAV per les teves copies llegeix la documentació (click \"%1$s\")</string>

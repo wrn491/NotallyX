@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">Falha no backup automático do NotallyX</string>
     <string name="auto_backup_last">Último Backup</string>
     <string name="auto_backup_on_save">Backup automático ao sair da nota</string>
-    <string name="auto_backup_on_save_hint">Ao ativar essa opção, um backup (\"NotallyX_AutoBackup.zip\") será criado automaticamente na \"Pasta de Backups\" sempre que você sair de uma nota.\nIsso pode afetar o desempenho.</string>
+    <string name="auto_backup_on_save_hint">Ao ativar essa opção, um backup (\"NotallyXSecure_AutoBackup.zip\") será criado automaticamente na \"Pasta de Backups\" sempre que você sair de uma nota.\nIsso pode afetar o desempenho.</string>
     <string name="auto_backup_skipped_files">Ignorados: arquivos/imagens anexados %1$dausentes</string>
     <string name="auto_backups_folder">Pasta de Backups</string>
     <string name="auto_backups_folder_hint">Pasta na qual todos os backups automáticos vão ser salvos.\nSe você quiser usar algum Cloud-Storage/WebDAV para seus Backups, por favor, leia a documentação (click \"%1$s\")</string>

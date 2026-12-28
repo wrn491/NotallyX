@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX 自動バックアップが失敗しました</string>
     <string name="auto_backup_last">最後のバックアップ</string>
     <string name="auto_backup_on_save">終了時に自動的にバックアップする</string>
-    <string name="auto_backup_on_save_hint">この機能を有効にすると、ノートを閉じるたびに、設定された「バックアップフォルダ」にバックアップ（「NotallyX_AutoBackup.zip」）が自動的に作成されます。\nこれによりパフォーマンスに影響が出る可能性がある点にご注意ください。</string>
+    <string name="auto_backup_on_save_hint">この機能を有効にすると、ノートを閉じるたびに、設定された「バックアップフォルダ」にバックアップ（「NotallyXSecure_AutoBackup.zip」）が自動的に作成されます。\nこれによりパフォーマンスに影響が出る可能性がある点にご注意ください。</string>
     <string name="auto_backup_skipped_files">スキップ　添付ファイル／画像%1$dが見つかりません</string>
     <string name="auto_backups_folder">「バックアップ」フォルダ</string>
     <string name="auto_backups_folder_hint">すべての自動バックアップが保存されるフォルダです。\nバックアップにクラウドストレージやWebDAVを使用する場合は、ドキュメントをお読みください（「%1$s」をクリックしてください）。</string>

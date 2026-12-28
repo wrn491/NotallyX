@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX tự động sao lưu thất bại</string>
     <string name="auto_backup_last">Sao lưu gần nhất</string>
     <string name="auto_backup_on_save">Sao lưu tự động khi thoát ghi chú</string>
-    <string name="auto_backup_on_save_hint">Bật chế độ này, một bản sao lưu (\"NotallyX_AutoBackup.zip\") được tự động tạo ra trong phần \"Thư mục sao lưu\" đã cài đặt mỗi khi thoát khỏi một ghi chú.\nChú ý điều này có thể ảnh hưởng hiệu suất hoạt động ứng dụng</string>
+    <string name="auto_backup_on_save_hint">Bật chế độ này, một bản sao lưu (\"NotallyXSecure_AutoBackup.zip\") được tự động tạo ra trong phần \"Thư mục sao lưu\" đã cài đặt mỗi khi thoát khỏi một ghi chú.\nChú ý điều này có thể ảnh hưởng hiệu suất hoạt động ứng dụng</string>
     <string name="auto_backup_skipped_files">Bỏ qua %1$d tệp/ảnh đính kèm bị thiếu</string>
     <string name="auto_backups_folder">Thư mục sao lưu</string>
     <string name="auto_backups_folder_hint">Thư mục chứa các bản sao lưu.\nNếu bạn muốn dùng lưu trữ đám mây/WebDAV, hãy đọc hướng dẫn (ấn \"%1$s\")</string>

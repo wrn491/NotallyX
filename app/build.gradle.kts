@@ -22,6 +22,14 @@ plugins {
 }
 
 android {
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
     namespace = "com.philkes.notallyx"
     compileSdk = libs.versions.compileSdk.get().toInt()
     ndkVersion = libs.versions.ndk.get()
@@ -92,6 +100,9 @@ android {
             resValue("string", "app_name", "NotallyX DEBUG")
         }
         release {
+            // Installs next to the official NotallyX
+            applicationIdSuffix = ".secure"
+            resValue("string", "app_name", "NotallyX Secure")
             isCrunchPngs = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -133,6 +144,7 @@ android {
                 "META-INF/**.version",
                 "kotlin/**.kotlin_builtins",
                 "kotlin-tooling-metadata.json",
+                "META-INF/versions/**/OSGI-INF/MANIFEST.MF",
             )
     }
 
@@ -142,7 +154,16 @@ android {
 androidComponents {
     onVariants { variant ->
         val versionName = project.findProperty("app.versionName").toString()
-        variant.outputs.forEach { output -> output.outputFileName.set("NotallyX-$versionName.apk") }
+        variant.outputs.forEach { output ->
+            val abi =
+                output.filters
+                    .find {
+                        it.filterType ==
+                            com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                    }
+                    ?.identifier ?: "universal"
+            output.outputFileName.set("NotallyX-$versionName-$abi.apk")
+        }
 
         val variantName = variant.name
         val variantCapitalized = variantName.replaceFirstChar { it.uppercase() }
@@ -362,6 +383,8 @@ roborazzi {
 }
 
 dependencies {
+    // Password protected PDF export
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation(libs.androidx.documentfile)
     implementation(libs.bundles.navigation)
     implementation(libs.androidx.preference)

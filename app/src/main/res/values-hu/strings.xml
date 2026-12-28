@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">A NotallyX automatikus biztonsági mentése sikertelen volt</string>
     <string name="auto_backup_last">Utolsó biztonsági mentés</string>
     <string name="auto_backup_on_save">A program bezárásakor automatikusan készítsen biztonsági másolatot</string>
-    <string name="auto_backup_on_save_hint">Ha ezt engedélyezed, akkor a beállított „Biztonsági másolatok mappa” mappában automatikusan létrejön egy biztonsági másolat („NotallyX_AutoBackup.zip”) minden alkalommal, amikor kilépsz egy jegyzetből.\nFigyelj arra, hogy ez befolyásolhatja a rendszer teljesítményét</string>
+    <string name="auto_backup_on_save_hint">Ha ezt engedélyezed, akkor a beállított „Biztonsági másolatok mappa” mappában automatikusan létrejön egy biztonsági másolat („NotallyXSecure_AutoBackup.zip”) minden alkalommal, amikor kilépsz egy jegyzetből.\nFigyelj arra, hogy ez befolyásolhatja a rendszer teljesítményét</string>
     <string name="auto_backup_skipped_files">Kihagyva: %1$dhiányzó csatolt fájlok/képek</string>
     <string name="auto_backups_folder">Biztonsági másolatok mappa</string>
     <string name="auto_backups_folder_hint">Az a mappa, amelyben az összes automatikus biztonsági másolat tárolásra kerül.\nHa a biztonsági másolatokhoz felhőalapú tárhelyet vagy WebDAV-ot szeretne használni, kérjük, olvassa el a dokumentációt (kattintson a „” %1$sgombra)</string>

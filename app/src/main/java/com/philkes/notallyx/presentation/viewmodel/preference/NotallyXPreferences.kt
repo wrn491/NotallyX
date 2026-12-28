@@ -188,6 +188,11 @@ class NotallyXPreferences private constructor(private val context: ContextWrappe
         )
     }
 
+    /** Password for encrypting exported notes, empty means disabled */
+    val exportPassword by lazy {
+        StringPreference("exportPassword", encryptedPreferences, "", R.string.export_encryption)
+    }
+
     val autoSaveAfterIdleTime =
         IntPreference(
             "autoSaveAfterIdleTime",
@@ -371,6 +376,7 @@ class NotallyXPreferences private constructor(private val context: ContextWrappe
                 maxLabels,
                 periodicBackups,
                 backupPassword,
+                exportPassword,
                 backupOnSave,
                 autoSaveAfterIdleTime,
                 imagesHiddenInOverview,

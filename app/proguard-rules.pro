@@ -46,3 +46,8 @@
 }
 
 -keep class * implements java.io.Serializable
+# PdfBox-Android: security handlers are created by reflection, JPEG2000 support is not included
+-keep class com.tom_roush.pdfbox.pdmodel.encryption.** { *; }
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**

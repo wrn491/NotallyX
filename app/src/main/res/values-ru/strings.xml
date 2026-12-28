@@ -30,7 +30,7 @@
     <string name="auto_backup_failed">Сбой авторезервирования NotallyX</string>
     <string name="auto_backup_last">Последняя резервная копия</string>
     <string name="auto_backup_on_save">Создавать резервную копию при выходе (авто)</string>
-    <string name="auto_backup_on_save_hint">При включении этой функции в папке резервных копий (Папка резервных копий) автоматически создаётся архив NotallyX_AutoBackup.zip при выходе из заметки.\nЭто может повлиять на производительность</string>
+    <string name="auto_backup_on_save_hint">При включении этой функции в папке резервных копий (Папка резервных копий) автоматически создаётся архив NotallyXSecure_AutoBackup.zip при выходе из заметки.\nЭто может повлиять на производительность</string>
     <string name="auto_backup_skipped_files">Пропущены  отсутствующие%1$d вложения/изображения</string>
     <string name="auto_backups_folder">Папка резервных копий</string>
     <string name="auto_backups_folder_hint">Папка, в которой будут храниться резервные копии</string>

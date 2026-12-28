@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">Backup automatico di NotallyX non riuscito</string>
     <string name="auto_backup_last">Ultimo backup</string>
     <string name="auto_backup_on_save">Backup automatico dopo l\'uscita dalla nota</string>
-    <string name="auto_backup_on_save_hint">Abilitando questa opzione, un backup (NotallyX_AutoBackup.zip) verrà creato automaticamente nella \"Cartella di Backup\" configurata ogni volta che una nota viene salvata.\nTieni presente che questa operazione potrebbe influire sulle prestazioni</string>
+    <string name="auto_backup_on_save_hint">Abilitando questa opzione, un backup (NotallyXSecure_AutoBackup.zip) verrà creato automaticamente nella \"Cartella di Backup\" configurata ogni volta che una nota viene salvata.\nTieni presente che questa operazione potrebbe influire sulle prestazioni</string>
     <string name="auto_backup_skipped_files">Saltati %1$d file/immagini allegati mancanti</string>
     <string name="auto_backups_folder">Cartella backup</string>
     <string name="auto_backups_folder_hint">Cartella in cui tutti i backup automatici verranno salvati.</string>

@@ -24,6 +24,7 @@ import com.philkes.notallyx.data.model.FileAttachment
 import com.philkes.notallyx.data.model.Folder
 import com.philkes.notallyx.data.model.Type
 import com.philkes.notallyx.data.model.createNoteUrl
+import com.philkes.notallyx.presentation.ExportChoice
 import com.philkes.notallyx.presentation.activity.note.NoteActionHandler.Companion.REQUEST_NOTIFICATION_PERMISSION_PIN_TO_STATUS
 import com.philkes.notallyx.presentation.activity.note.PickNoteActivity.Companion.EXTRA_EXCLUDE_NOTE_ID
 import com.philkes.notallyx.presentation.activity.note.PickNoteActivity.Companion.EXTRA_PICKED_NOTE_ID
@@ -31,6 +32,7 @@ import com.philkes.notallyx.presentation.activity.note.PickNoteActivity.Companio
 import com.philkes.notallyx.presentation.activity.note.PickNoteActivity.Companion.EXTRA_PICKED_NOTE_TYPE
 import com.philkes.notallyx.presentation.activity.note.SelectLabelsActivity.Companion.EXTRA_SELECTED_LABELS
 import com.philkes.notallyx.presentation.activity.note.reminders.RemindersActivity
+import com.philkes.notallyx.presentation.askExportEncryption
 import com.philkes.notallyx.presentation.bindLabels
 import com.philkes.notallyx.presentation.checkNotificationPermission
 import com.philkes.notallyx.presentation.isLightColor
@@ -61,6 +63,7 @@ class NoteActionHandler(
     lateinit var selectLabelsActivityResultLauncher: ActivityResultLauncher<Intent>
     lateinit var playAudioActivityResultLauncher: ActivityResultLauncher<Intent>
     lateinit var attachFilesActivityResultLauncher: ActivityResultLauncher<Intent>
+    private lateinit var exportChoice: ExportChoice
     lateinit var exportFileActivityResultLauncher: ActivityResultLauncher<Intent>
     lateinit var pickNoteNewActivityResultLauncher: ActivityResultLauncher<Intent>
     lateinit var pickNoteUpdateActivityResultLauncher: ActivityResultLauncher<Intent>
@@ -158,11 +161,14 @@ class NoteActionHandler(
                     }
                 }
             }
+        exportChoice = ExportChoice(activity)
         exportFileActivityResultLauncher =
             activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                 result ->
                 if (result.resultCode == AppCompatActivity.RESULT_OK) {
                     result.data?.data?.let { uri ->
+                        notallyModel.encryptExport = exportChoice.encrypt
+                        notallyModel.selectedExportMimeType = exportChoice.mimeType
                         notallyModel.exportNoteToFile(
                             uri,
                             notallyModel.getBaseNote(),
@@ -339,7 +345,15 @@ class NoteActionHandler(
     }
 
     private fun export(mimeType: ExportMimeType) {
-        activity.exportNote(notallyModel.getBaseNote(), mimeType, exportFileActivityResultLauncher)
+        activity.askExportEncryption { encrypt ->
+            exportChoice.encrypt = encrypt
+            exportChoice.mimeType = mimeType
+            activity.exportNote(
+                notallyModel.getBaseNote(),
+                mimeType,
+                exportFileActivityResultLauncher,
+            )
+        }
     }
 
     private fun delete() {
