@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">La sauvegarde automatique de NotallyX a échoué </string>
     <string name="auto_backup_last">Dernière sauvegarde</string>
     <string name="auto_backup_on_save">Sauvegarde automatique après avoir quitté la note</string>
-    <string name="auto_backup_on_save_hint">En activant cette option, une sauvegarde (\"NotallyX_AutoBackup.zip\") est automatiquement créée dans le \"Dossier des sauvegardes\" configuré, à chaque fois qu\'une note est enregistrée.\nAttention, cela pourrait affecter les performances.</string>
+    <string name="auto_backup_on_save_hint">En activant cette option, une sauvegarde (\"NotallyXSecure_AutoBackup.zip\") est automatiquement créée dans le \"Dossier des sauvegardes\" configuré, à chaque fois qu\'une note est enregistrée.\nAttention, cela pourrait affecter les performances.</string>
     <string name="auto_backup_skipped_files">%1$d fichiers/images joints manquants ont été ignorés</string>
     <string name="auto_backups_folder">Dossier des sauvegardes</string>
     <string name="auto_backups_folder_hint">Dossier dans lequel toutes les sauvegardes automatiques seront stockées.</string>

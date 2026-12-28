@@ -41,6 +41,7 @@ import com.philkes.notallyx.data.model.toTxt
 import com.philkes.notallyx.presentation.activity.main.MainActivity
 import com.philkes.notallyx.presentation.activity.main.fragment.settings.SettingsFragment
 import com.philkes.notallyx.presentation.getQuantityString
+import com.philkes.notallyx.presentation.showToast
 import com.philkes.notallyx.presentation.view.misc.Progress
 import com.philkes.notallyx.presentation.viewmodel.ExportMimeType
 import com.philkes.notallyx.presentation.viewmodel.edit.BackupFile
@@ -70,10 +71,15 @@ import com.philkes.notallyx.utils.listZipFiles
 import com.philkes.notallyx.utils.log
 import com.philkes.notallyx.utils.md5Hash
 import com.philkes.notallyx.utils.resolveAttachmentFile
+import com.philkes.notallyx.utils.security.TextEncryption
 import com.philkes.notallyx.utils.security.decryptDatabase
 import com.philkes.notallyx.utils.security.getInitializedCipherForDecryption
 import com.philkes.notallyx.utils.verify
 import com.philkes.notallyx.utils.wrapWithChooser
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
+import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import java.io.File
 import java.io.File.createTempFile
 import java.io.FileInputStream
@@ -110,8 +116,8 @@ const val OUTPUT_DATA_EXCEPTION = "exception"
 val FILE_TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd_HH_mm_ss_SSS", Locale.ENGLISH)
 val LOG_DATE_FORMATTER = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
 
-const val ON_SAVE_BACKUP_FILE = "NotallyX_AutoBackup"
-const val PERIODIC_BACKUP_FILE_PREFIX = "NotallyX_Backup_"
+const val ON_SAVE_BACKUP_FILE = "NotallyXSecure_AutoBackup"
+const val PERIODIC_BACKUP_FILE_PREFIX = "NotallyXSecure_Backup_"
 const val ON_SAVE_BACKUP_TEMP_FILE = "${ON_SAVE_BACKUP_FILE}_tmp"
 const val ON_SAVE_BACKUP_PREVIOUS_FILE = "${ON_SAVE_BACKUP_FILE}_previous"
 private val ON_SAVE_BACKUP_LEFTOVER_FILES =
@@ -933,6 +939,7 @@ fun exportPdfFileFolder(
     counter: AtomicInteger? = null,
     total: Int? = null,
     duplicateFileCount: Int = 1,
+    encrypt: Boolean = false,
 ) {
     val validFileName = fileName.ifBlank { app.getString(R.string.note) }
     val filePath = "$validFileName.${ExportMimeType.PDF.fileExtension}"
@@ -949,6 +956,7 @@ fun exportPdfFileFolder(
             counter,
             total,
             duplicateFileCount + 1,
+            encrypt,
         )
     }
     folder
@@ -957,7 +965,7 @@ fun exportPdfFileFolder(
             validFileName,
             ".${ExportMimeType.PDF.fileExtension}",
         )
-        .let { exportPdfFile(app, note, it, progress, counter, total, pdfPrintListener) }
+        .let { exportPdfFile(app, note, it, progress, counter, total, pdfPrintListener, encrypt) }
 }
 
 fun exportPdfFile(
@@ -968,8 +976,22 @@ fun exportPdfFile(
     counter: AtomicInteger? = null,
     total: Int? = null,
     pdfPrintListener: PdfPrintListener? = null,
+    encrypt: Boolean = false,
 ) {
-    val tempFile = DocumentFile.fromFile(File(app.getExportedPath(), "temp.pdf"))
+    val password = if (encrypt) NotallyXPreferences.getInstance(app).exportPassword.value else ""
+    // Fail instead of writing plaintext if the password cannot be read
+    check(!encrypt || password.isNotEmpty()) { "Export password is not available" }
+    val temp =
+        if (encrypt) // Not in getExportedPath(), which is emptied again by the next export
+            File(app.cacheDir, "export_encrypted").let { dir ->
+                dir.mkdirs()
+                // Leftovers of interrupted exports are unencrypted
+                val outdated = System.currentTimeMillis() - 10 * 60 * 1000
+                dir.listFiles()?.filter { it.lastModified() < outdated }?.forEach { it.delete() }
+                File.createTempFile("export_", ".pdf", dir)
+            }
+        else File(app.getExportedPath(), "temp.pdf")
+    val tempFile = DocumentFile.fromFile(temp)
     val html =
         note.toHtml(
             NotallyXPreferences.getInstance(app).showDateCreated(),
@@ -980,9 +1002,35 @@ fun exportPdfFile(
         html,
         object : PdfPrintListener {
             override fun onSuccess(file: DocumentFile) {
-                app.contentResolver.openOutputStream(outputFile.uri)?.use { outStream ->
-                    app.contentResolver.openInputStream(file.uri)?.copyTo(outStream)
+                if (!encrypt) {
+                    app.contentResolver.openOutputStream(outputFile.uri)?.use { outStream ->
+                        app.contentResolver.openInputStream(file.uri)?.copyTo(outStream)
+                    }
+                    finished(file)
+                    return
                 }
+                MainScope().launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            encryptPdf(app, temp, outputFile.uri, password)
+                        }
+                        finished(file)
+                    } catch (e: Exception) {
+                        outputFile.delete()
+                        // PDF encryption does not accept every character, e.g. many emojis
+                        app.showToast(
+                            if (e is IllegalArgumentException)
+                                R.string.export_password_unsupported_pdf
+                            else R.string.something_went_wrong
+                        )
+                        pdfPrintListener?.onFailure(e.message)
+                    } finally {
+                        temp.delete()
+                    }
+                }
+            }
+
+            private fun finished(file: DocumentFile) {
                 if (progress != null) {
                     progress.value =
                         BackupProgress(current = counter!!.incrementAndGet(), total = total!!)
@@ -995,10 +1043,22 @@ fun exportPdfFile(
             }
 
             override fun onFailure(message: CharSequence?) {
+                if (encrypt) temp.delete()
                 pdfPrintListener?.onFailure(message)
             }
         },
     )
+}
+
+private fun encryptPdf(app: ContextWrapper, source: File, target: Uri, password: String) {
+    PDFBoxResourceLoader.init(app)
+    PDDocument.load(source).use { document ->
+        val policy = StandardProtectionPolicy(password, password, AccessPermission())
+        policy.encryptionKeyLength = 256
+        document.protect(policy)
+        val output = app.contentResolver.openOutputStream(target) ?: throw IOException()
+        output.use { document.save(it) }
+    }
 }
 
 suspend fun exportPlainTextFileFolder(
@@ -1011,6 +1071,7 @@ suspend fun exportPlainTextFileFolder(
     counter: AtomicInteger? = null,
     total: Int? = null,
     duplicateFileCount: Int = 1,
+    encrypt: Boolean = false,
 ): DocumentFile? {
     val validFileName = fileName.ifBlank { app.getString(R.string.note) }
     if (folder.findFile("$validFileName.${exportType.fileExtension}")?.exists() == true) {
@@ -1026,6 +1087,7 @@ suspend fun exportPlainTextFileFolder(
             counter,
             total,
             duplicateFileCount + 1,
+            encrypt,
         )
     }
     return withContext(Dispatchers.IO) {
@@ -1033,7 +1095,7 @@ suspend fun exportPlainTextFileFolder(
             folder
                 .createFileSafe(exportType.mimeType, validFileName, ".${exportType.fileExtension}")
                 .let {
-                    exportPlainTextFile(app, note, it, exportType)
+                    exportPlainTextFile(app, note, it, exportType, encrypt)
                     it
                 }
         progress?.value = BackupProgress(current = counter!!.incrementAndGet(), total = total!!)
@@ -1041,33 +1103,38 @@ suspend fun exportPlainTextFileFolder(
     }
 }
 
-fun exportPlainTextFile(
+suspend fun exportPlainTextFile(
     app: ContextWrapper,
     note: BaseNote,
     outputFile: DocumentFile,
     exportType: ExportMimeType,
-) {
-    app.contentResolver.openOutputStream(outputFile.uri)?.use { stream ->
-        OutputStreamWriter(stream).use { writer ->
-            writer.write(
-                when (exportType) {
-                    ExportMimeType.TXT ->
-                        note.toTxt(includeTitle = false, includeCreationDate = false)
+    encrypt: Boolean = false,
+) =
+    withContext(Dispatchers.IO) {
+        val text =
+            when (exportType) {
+                ExportMimeType.TXT -> note.toTxt(includeTitle = false, includeCreationDate = false)
 
-                    ExportMimeType.JSON -> note.toJson()
-                    ExportMimeType.HTML ->
-                        note.toHtml(
-                            NotallyXPreferences.getInstance(app).showDateCreated(),
-                            app.getCurrentImagesDirectory(),
-                        )
+                ExportMimeType.JSON -> note.toJson()
+                ExportMimeType.HTML ->
+                    note.toHtml(
+                        NotallyXPreferences.getInstance(app).showDateCreated(),
+                        app.getCurrentImagesDirectory(),
+                    )
 
-                    ExportMimeType.MD -> note.toMarkdown()
-                    else -> TODO("Unsupported MimeType for Export: $exportType")
-                }
-            )
+                ExportMimeType.MD -> note.toMarkdown()
+                else -> TODO("Unsupported MimeType for Export: $exportType")
+            }
+        val content =
+            if (encrypt) {
+                val password = NotallyXPreferences.getInstance(app).exportPassword.value
+                check(password.isNotEmpty()) { "Export password is not available" }
+                TextEncryption.encrypt(text, password)
+            } else text
+        app.contentResolver.openOutputStream(outputFile.uri)?.use { stream ->
+            OutputStreamWriter(stream).use { writer -> writer.write(content) }
         }
     }
-}
 
 private fun findFreeDuplicateFileName(
     folder: DocumentFile,

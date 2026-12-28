@@ -6,15 +6,19 @@ import android.content.Intent.ACTION_CREATE_DOCUMENT
 import android.content.Intent.CATEGORY_OPENABLE
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputType
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
 import com.philkes.notallyx.R
 import com.philkes.notallyx.data.model.NoteViewMode
 import com.philkes.notallyx.data.model.Type
+import com.philkes.notallyx.databinding.DialogTextInputBinding
 import com.philkes.notallyx.presentation.addIconButton
 import com.philkes.notallyx.presentation.collectIn
 import com.philkes.notallyx.presentation.setCancelButton
@@ -25,6 +29,7 @@ import com.philkes.notallyx.presentation.viewmodel.preference.EditAction
 import com.philkes.notallyx.utils.changehistory.ChangeHistory
 import com.philkes.notallyx.utils.findAllOccurrences
 import com.philkes.notallyx.utils.getFileName
+import com.philkes.notallyx.utils.security.TextEncryption
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +48,12 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
     private lateinit var saveAsActivityResultLauncher: ActivityResultLauncher<Intent>
     val originalFileUri: StateFlow<Uri?>
         field = MutableStateFlow<Uri?>(null)
+
+    /** False while the content is not loaded or still encrypted, nothing may be written then */
+    private var isReady = false
+
+    /** Set after decrypting an encrypted file */
+    private var filePassword: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Store the original URI if this is a txt file being opened
@@ -91,6 +102,101 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
                 showKeyboard(this)
             }
         }
+
+        val uri = originalFileUri.value
+        if (uri != null) {
+            load(uri)
+        } else {
+            isReady = true
+        }
+    }
+
+    /**
+     * Reads the file itself: nothing may be saved unless that succeeded, and large notes are
+     * truncated when loaded as a note
+     */
+    private fun load(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val content =
+                    withContext(Dispatchers.IO) {
+                        contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                            it.readText()
+                        } ?: throw IOException("Failed to open $uri")
+                    }
+                if (TextEncryption.isEncrypted(content)) {
+                    showContent("")
+                    askPassword(content, R.string.decrypt_file_hint)
+                } else {
+                    showContent(content)
+                    isReady = true
+                }
+            } catch (e: Exception) {
+                showToast(R.string.something_went_wrong)
+                finishAfterDeleteForever()
+            }
+        }
+    }
+
+    /** Decrypted content is never stored as a note, unless the user converts it */
+    override suspend fun saveNote(checkAutoSave: Boolean): Long {
+        // checkAutoSave is only false for "Convert to text note"
+        if (filePassword != null && checkAutoSave) return 0L
+        return super.saveNote(checkAutoSave)
+    }
+
+    private fun askPassword(encrypted: String, messageResId: Int) {
+        val layout = DialogTextInputBinding.inflate(layoutInflater, null, false)
+        layout.InputTextLayout.endIconMode = END_ICON_PASSWORD_TOGGLE
+        layout.InputText.inputType =
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.decrypt_file)
+            .setMessage(messageResId)
+            .setView(layout.root)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                decrypt(encrypted, layout.InputText.text.toString().trim())
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> finishAfterDeleteForever() }
+            .setOnCancelListener { finishAfterDeleteForever() }
+            .show()
+    }
+
+    private fun decrypt(encrypted: String, password: String) {
+        lifecycleScope.launch {
+            try {
+                val text =
+                    withContext(Dispatchers.Default) {
+                        TextEncryption.decrypt(encrypted, password)
+                    }
+                // Set first, so that crash recovery never stores the decrypted text
+                filePassword = password
+                showContent(text)
+                isReady = true
+            } catch (e: Exception) {
+                askPassword(encrypted, R.string.decrypt_failed)
+            }
+        }
+    }
+
+    private fun showContent(text: String) {
+        notallyModel.body = Editable.Factory.getInstance().newEditable(text)
+        updateEditText()
+        // Undo must not bring back the encrypted content
+        changeHistory.reset()
+    }
+
+    private fun saveAs() {
+        if (!isReady) return
+        val intent =
+            Intent(ACTION_CREATE_DOCUMENT).apply {
+                addCategory(CATEGORY_OPENABLE)
+                this.type = "text/*"
+                if (filePassword != null) {
+                    putExtra(Intent.EXTRA_TITLE, notallyModel.title)
+                }
+            }
+        saveAsActivityResultLauncher.launch(intent)
     }
 
     override fun toggleCanEdit(mode: NoteViewMode) {}
@@ -174,16 +280,16 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
         binding.BottomAppBarRight.apply {
             removeAllViews()
             addIconButton(R.string.save, R.drawable.save, colorInt) {
-                originalFileUri.value?.let { uri -> saveToUri(uri) }
+                // A failed overwrite would destroy the only copy of an encrypted file,
+                // therefore it is always saved as a new one
+                if (filePassword != null) {
+                    showToast(R.string.save_encrypted_as_copy)
+                    saveAs()
+                } else {
+                    originalFileUri.value?.let { uri -> saveToUri(uri) }
+                }
             }
-            addIconButton(R.string.save_to_device, R.drawable.save_as, colorInt) {
-                val intent =
-                    Intent(ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(CATEGORY_OPENABLE)
-                        this.type = "text/*"
-                    }
-                saveAsActivityResultLauncher.launch(intent)
-            }
+            addIconButton(R.string.save_to_device, R.drawable.save_as, colorInt) { saveAs() }
         }
         setBottomAppBarColor(colorInt)
     }
@@ -203,13 +309,24 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
     }
 
     private fun saveToUri(uri: Uri) {
+        if (!isReady) {
+            showToast(R.string.something_went_wrong)
+            return
+        }
+        val password = filePassword
+        if (password != null && uri == intent.data) {
+            showToast(R.string.save_encrypted_as_copy)
+            return
+        }
+        val text = notallyModel.body.toString()
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     val outputStream =
                         contentResolver.openOutputStream(uri)
                             ?: throw IOException("Failed to open output stream for URI: $uri")
-                    outputStream.use { it.write(notallyModel.body.toString().toByteArray()) }
+                    val content = password?.let { TextEncryption.encrypt(text, it) } ?: text
+                    outputStream.use { it.write(content.toByteArray()) }
                 }
                 originalFileUri.value = uri
                 showToast(R.string.saved_to_device)
@@ -226,6 +343,7 @@ class EditTextPlainActivity : EditActivity(Type.NOTE) {
     // We can't override createNoteTypeActions, so we'll add a button to convert to regular note
     // in the bottom menu instead
     private fun convertToTextNote() {
+        if (!isReady) return
         lifecycleScope.launch {
             // Save the current note
             val noteId = saveNote(checkAutoSave = false)

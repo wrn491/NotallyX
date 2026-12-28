@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">فشل النسخ الاحتياطي التلقائي للتطبيق</string>
     <string name="auto_backup_last">آخر نسخة احتياطية</string>
     <string name="auto_backup_on_save">إنشاء نسخة احتياطية تلقائيًا عند الخروج من الملاحظة</string>
-    <string name="auto_backup_on_save_hint">عند تفعيل هذا الخيار، سيتم إنشاء نسخة احتياطية تلقائيًا (NotallyX_AutoBackup.zip\") في مجلد النسخ الاحتياطية المحدد عند الخروج من أي ملاحظة.</string>
+    <string name="auto_backup_on_save_hint">عند تفعيل هذا الخيار، سيتم إنشاء نسخة احتياطية تلقائيًا (NotallyXSecure_AutoBackup.zip\") في مجلد النسخ الاحتياطية المحدد عند الخروج من أي ملاحظة.</string>
     <string name="auto_backup_skipped_files">تم تخطي %1$d من الملفات/الصور المرفقة المفقودة</string>
     <string name="auto_backups_folder">مجلد النسخ الاحتياطية</string>
     <string name="auto_backups_folder_hint">المجلد الذي سيتم حفظ جميع النسخ الاحتياطية التلقائية فيه.\nإذا كنت ترغب في استخدام التخزين السحابي/WebDAV لنسخك الاحتياطية، يرجى قراءة الوثائق (اضغط \" %1$s\")</string>

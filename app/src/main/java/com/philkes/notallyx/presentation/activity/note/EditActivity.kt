@@ -84,6 +84,7 @@ import com.philkes.notallyx.utils.findWebUrls
 import com.philkes.notallyx.utils.getUriForFile
 import com.philkes.notallyx.utils.isInLandscapeMode
 import com.philkes.notallyx.utils.log
+import com.philkes.notallyx.utils.security.TextEncryption
 import com.philkes.notallyx.utils.textMaxLengthFilter
 import com.philkes.notallyx.utils.wrapWithChooser
 import java.io.File
@@ -776,6 +777,21 @@ abstract class EditActivity(private val type: Type) : LockedActivity<ActivityEdi
 
     private fun handleSharedNote() {
         val baseNote = intent.generateBaseNote(this)
+        // Encrypted exports are opened in the plain text editor, which asks for the password
+        if (
+            this !is EditTextPlainActivity &&
+                intent.action == Intent.ACTION_VIEW &&
+                TextEncryption.isEncrypted(baseNote.text.toString())
+        ) {
+            startActivity(
+                Intent(this, EditTextPlainActivity::class.java)
+                    .setAction(Intent.ACTION_VIEW)
+                    .setDataAndType(intent.data, intent.type)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            )
+            super.finish()
+            return
+        }
         notallyModel.apply {
             body =
                 Editable.Factory.getInstance().newEditable(baseNote.text).apply {

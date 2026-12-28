@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">Copierea de rezervă automată NotallyX a eșuat</string>
     <string name="auto_backup_last">Ultima copie de rezervă</string>
     <string name="auto_backup_on_save">Copiere de rezervă automată la ieșire</string>
-    <string name="auto_backup_on_save_hint">Prin activarea acestei opțiuni, o copie de rezervă („NotallyX_AutoBackup.zip”) este creată automat în dosarul configurat „Copii de rezervă” de fiecare dată când ieși dintr-o notă.\nReține că acest lucru ar putea afecta performanța.</string>
+    <string name="auto_backup_on_save_hint">Prin activarea acestei opțiuni, o copie de rezervă („NotallyXSecure_AutoBackup.zip”) este creată automat în dosarul configurat „Copii de rezervă” de fiecare dată când ieși dintr-o notă.\nReține că acest lucru ar putea afecta performanța.</string>
     <string name="auto_backup_skipped_files">S-au omis fișierele/imaginile atașate lipsă%1$d</string>
     <string name="auto_backups_folder">Dosar copii de rezervă</string>
     <string name="auto_backups_folder_hint">Dosarul în care vor fi stocate toate copiile de rezervă automate.</string>

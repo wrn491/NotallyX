@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX အလိုအလျောက် မိတ္တူသိမ်းဆည်းခြင်း မအောင်မြင်ပါ။</string>
     <string name="auto_backup_last">နောက်ဆုံးကော်ပီ</string>
     <string name="auto_backup_on_save">ထွက်သွားတဲ့အခါ Note ကို အလိုအလျောက် မိတ္တူသိမ်းဆည်းပါ။</string>
-    <string name="auto_backup_on_save_hint">ဤအင်္ဂါရပ်ကို ဖွင့်ထားခြင်းဖြင့် မှတ်စုမှ ထွက်တိုင်း သတ်မှတ်ထားသော \"Backups Folder\" တွင် \"NotallyX_AutoBackup.zip\" ဟု အမည်ပေးထားသော မိတ္တူသိမ်းဆည်းမှုကို အလိုအလျောက် ဖန်တီးပေးပါသည်။ ထိုကြောင့် စွမ်းဆောင်ရည်အပေါ် သက်ရောက်နိုင်ကြောင်း သတိပြုပါ။</string>
+    <string name="auto_backup_on_save_hint">ဤအင်္ဂါရပ်ကို ဖွင့်ထားခြင်းဖြင့် မှတ်စုမှ ထွက်တိုင်း သတ်မှတ်ထားသော \"Backups Folder\" တွင် \"NotallyXSecure_AutoBackup.zip\" ဟု အမည်ပေးထားသော မိတ္တူသိမ်းဆည်းမှုကို အလိုအလျောက် ဖန်တီးပေးပါသည်။ ထိုကြောင့် စွမ်းဆောင်ရည်အပေါ် သက်ရောက်နိုင်ကြောင်း သတိပြုပါ။</string>
     <string name="auto_backup_skipped_files">ချိတ်ဆက်ထားသော ဖိုင်များ/ပုံများ %1$dမတွေ့ပါ</string>
     <string name="auto_backups_folder">ကော်ပီသိမ်းဆည်းထားသော ဖိုလ်ဒါ</string>
     <string name="auto_backups_folder_hint">အလိုအလျောက် မိတ္တူသိမ်းဆည်းမှုများအားလုံးကို သိမ်းဆည်းမည့် ဖိုလ်ဒါ။\nသင့်မိတ္တူများအတွက် Cloud-Storage/WebDAV ကို အသုံးပြုလိုပါက၊ စာရွက်စာတမ်းများကို ဖတ်ရှုရန် (Cloud-Storage/WebDAV ကို%1$s နှိပ်ပါ)။</string>

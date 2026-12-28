@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX 自动备份失败了</string>
     <string name="auto_backup_last">上次备份</string>
     <string name="auto_backup_on_save">保存笔记时自动备份</string>
-    <string name="auto_backup_on_save_hint">启用本选项后，每当退出笔记时都会在所配置的”备份文件夹“中自动创建一个备份文件（”NotallyX_AutoBackup.zip）。请注意这可能影响性能</string>
+    <string name="auto_backup_on_save_hint">启用本选项后，每当退出笔记时都会在所配置的”备份文件夹“中自动创建一个备份文件（”NotallyXSecure_AutoBackup.zip）。请注意这可能影响性能</string>
     <string name="auto_backup_skipped_files">跳过了 %1$d 个缺失的附加文件/图片</string>
     <string name="auto_backups_folder">备份文件夹</string>
     <string name="auto_backups_folder_hint">保存所有自动备份文件的文件夹。如果要对备份使用云存储/WebDAV，请阅读文档（单击“%1$s”）</string>

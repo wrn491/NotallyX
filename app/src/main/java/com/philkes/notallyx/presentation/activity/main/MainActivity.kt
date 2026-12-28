@@ -33,6 +33,7 @@ import com.philkes.notallyx.data.model.BaseNote
 import com.philkes.notallyx.data.model.ConverterErrorReporter
 import com.philkes.notallyx.data.model.Label
 import com.philkes.notallyx.databinding.ActivityMainBinding
+import com.philkes.notallyx.presentation.ExportChoice
 import com.philkes.notallyx.presentation.activity.DatabaseTransitionActivity
 import com.philkes.notallyx.presentation.activity.LockedActivity
 import com.philkes.notallyx.presentation.activity.main.fragment.DisplayLabelFragment.Companion.EXTRA_DISPLAYED_LABEL
@@ -42,6 +43,7 @@ import com.philkes.notallyx.presentation.activity.note.EditListActivity
 import com.philkes.notallyx.presentation.activity.note.EditNoteActivity
 import com.philkes.notallyx.presentation.activity.note.NoteActionHandler
 import com.philkes.notallyx.presentation.activity.note.handleRejection
+import com.philkes.notallyx.presentation.askExportEncryption
 import com.philkes.notallyx.presentation.collectIn
 import com.philkes.notallyx.presentation.dp
 import com.philkes.notallyx.presentation.repeatOnLifecycleScope
@@ -71,6 +73,7 @@ class MainActivity : LockedActivity<ActivityMainBinding>() {
 
     private lateinit var navController: NavController
     private lateinit var configuration: AppBarConfiguration
+    private lateinit var exportChoice: ExportChoice
     private lateinit var exportFileActivityResultLauncher: ActivityResultLauncher<Intent>
     private lateinit var exportNotesActivityResultLauncher: ActivityResultLauncher<Intent>
 
@@ -486,12 +489,15 @@ class MainActivity : LockedActivity<ActivityMainBinding>() {
 
     internal fun exportSelectedNotes(mimeType: ExportMimeType) {
         notallyFragmentModel.selectedExportMimeType = mimeType
-        exportNotes(
-            notallyFragmentModel.actionMode.selectedNotes.values,
-            mimeType,
-            exportFileActivityResultLauncher,
-            exportNotesActivityResultLauncher,
-        )
+        askExportEncryption { encrypt ->
+            exportChoice.encrypt = encrypt
+            exportNotes(
+                notallyFragmentModel.actionMode.selectedNotes.values,
+                mimeType,
+                exportFileActivityResultLauncher,
+                exportNotesActivityResultLauncher,
+            )
+        }
     }
 
     private fun setupNavigation() {
@@ -582,10 +588,12 @@ class MainActivity : LockedActivity<ActivityMainBinding>() {
     }
 
     private fun setupActivityResultLaunchers() {
+        exportChoice = ExportChoice(this)
         exportFileActivityResultLauncher =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 if (result.resultCode == RESULT_OK) {
                     result.data?.data?.let { uri ->
+                        notallyFragmentModel.encryptExport = exportChoice.encrypt
                         notallyFragmentModel.exportSelectedNoteToFile(uri, binding.root)
                     }
                 }
@@ -594,6 +602,7 @@ class MainActivity : LockedActivity<ActivityMainBinding>() {
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 if (result.resultCode == RESULT_OK) {
                     result.data?.data?.let { uri ->
+                        notallyFragmentModel.encryptExport = exportChoice.encrypt
                         notallyFragmentModel.exportSelectedNotesToFolder(uri, binding.root)
                     }
                 }

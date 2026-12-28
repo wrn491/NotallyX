@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup mislyktes</string>
     <string name="auto_backup_last">Siste sikkerhetskopiering</string>
     <string name="auto_backup_on_save">Sikkerhetskopiering ved avslutning – Merk automatisk</string>
-    <string name="auto_backup_on_save_hint">Når du aktiverer denne funksjonen, opprettes det automatisk en sikkerhetskopi («NotallyX_AutoBackup.zip») i den konfigurerte «Sikkerhetskopimappen» hver gang du lukker et notat.\nVær oppmerksom på at dette kan påvirke ytelsen</string>
+    <string name="auto_backup_on_save_hint">Når du aktiverer denne funksjonen, opprettes det automatisk en sikkerhetskopi («NotallyXSecure_AutoBackup.zip») i den konfigurerte «Sikkerhetskopimappen» hver gang du lukker et notat.\nVær oppmerksom på at dette kan påvirke ytelsen</string>
     <string name="auto_backup_skipped_files">Oversprang manglende%1$d vedlegg/bilder</string>
     <string name="auto_backups_folder">Sikkerhetskopimappen</string>
     <string name="auto_backups_folder_hint">Mappen der alle automatiske sikkerhetskopier skal lagres.\nHvis du ønsker å bruke skylagring/WebDAV til sikkerhetskopiene dine, må du lese dokumentasjonen (klikk på %1$s«»)</string>

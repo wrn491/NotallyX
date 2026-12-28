@@ -38,6 +38,7 @@ class EditActivityViewModel(app: Application, preferences: NotallyXPreferences) 
     private val commonDao: CommonDao by lazy { database.value!!.getCommonDao() }
 
     var selectedExportMimeType: ExportMimeType = ExportMimeType.TXT
+    var encryptExport = false
 
     val allLabels: StateFlow<List<Label>> by lazy {
         labelDao.getAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -70,6 +71,7 @@ class EditActivityViewModel(app: Application, preferences: NotallyXPreferences) 
                                     app.log(TAG, stackTrace = message as String?)
                                 }
                             },
+                        encrypt = encryptExport,
                     )
                 }
                 else -> {
@@ -78,6 +80,7 @@ class EditActivityViewModel(app: Application, preferences: NotallyXPreferences) 
                         note,
                         DocumentFile.fromSingleUri(app, fileUri)!!,
                         selectedExportMimeType,
+                        encryptExport,
                     )
                     val message = app.getQuantityString(R.plurals.exported_notes, 1)
                     snackbarView.showFileSnackbar(

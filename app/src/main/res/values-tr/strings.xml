@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Otomatik Yedekleme işlemi başarısız oldu</string>
     <string name="auto_backup_last">Son Yedekleme</string>
     <string name="auto_backup_on_save">Çıkışta yedekleme Notu otomatik olarak</string>
-    <string name="auto_backup_on_save_hint">Bu özelliği etkinleştirdiğinizde, bir nottan her çıktığınızda yapılandırılmış “Yedekleme Klasörü”nde otomatik olarak bir yedek (“NotallyX_AutoBackup.zip”) oluşturulur.\nBunun performansı etkileyebileceğini lütfen unutmayın</string>
+    <string name="auto_backup_on_save_hint">Bu özelliği etkinleştirdiğinizde, bir nottan her çıktığınızda yapılandırılmış “Yedekleme Klasörü”nde otomatik olarak bir yedek (“NotallyXSecure_AutoBackup.zip”) oluşturulur.\nBunun performansı etkileyebileceğini lütfen unutmayın</string>
     <string name="auto_backup_skipped_files">Atlandı  ekli dosyalar/resimler %1$deksik</string>
     <string name="auto_backups_folder">Yedekler Klasörü</string>
     <string name="auto_backups_folder_hint">Tüm otomatik yedeklemelerin depolanacağı klasör.\nYedeklemeleriniz için Bulut Depolama/WebDAV kullanmak istiyorsanız, lütfen belgeleri okuyun (\"%1$s\" düğmesine tıklayın)</string>

@@ -29,7 +29,7 @@
     <string name="auto_backup_failed">NotallyX Auto Backup gagal</string>
     <string name="auto_backup_last">Cadangan Terakhir</string>
     <string name="auto_backup_on_save">Catat secara otomatis pencadangan saat keluar</string>
-    <string name="auto_backup_on_save_hint">Dengan mengaktifkan fitur ini, salinan cadangan (\"NotallyX_AutoBackup.zip\") akan dibuat secara otomatis di \"Folder Cadangan\" yang telah dikonfigurasi setiap kali Anda menutup catatan.\nPerlu diperhatikan bahwa hal ini mungkin memengaruhi kinerja</string>
+    <string name="auto_backup_on_save_hint">Dengan mengaktifkan fitur ini, salinan cadangan (\"NotallyXSecure_AutoBackup.zip\") akan dibuat secara otomatis di \"Folder Cadangan\" yang telah dikonfigurasi setiap kali Anda menutup catatan.\nPerlu diperhatikan bahwa hal ini mungkin memengaruhi kinerja</string>
     <string name="auto_backup_skipped_files">Dilewati  berkas/gambar terlampir %1$dtidak ditemukan</string>
     <string name="auto_backups_folder">Folder Cadangan</string>
     <string name="auto_backups_folder_hint">Folder tempat semua cadangan otomatis akan disimpan.\nJika Anda ingin menggunakan Penyimpanan Awan/WebDAV untuk cadangan Anda, silakan baca dokumentasinya (klik \"%1$s\")</string>

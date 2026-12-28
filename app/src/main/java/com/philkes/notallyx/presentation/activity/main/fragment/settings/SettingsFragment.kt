@@ -47,6 +47,7 @@ import com.philkes.notallyx.presentation.getQuantityStringPlain
 import com.philkes.notallyx.presentation.repeatOnLifecycleScope
 import com.philkes.notallyx.presentation.setCancelButton
 import com.philkes.notallyx.presentation.setEnabledSecureFlag
+import com.philkes.notallyx.presentation.setupExportPassword
 import com.philkes.notallyx.presentation.setupImportProgressDialog
 import com.philkes.notallyx.presentation.showAndFocus
 import com.philkes.notallyx.presentation.showDialog
@@ -845,6 +846,14 @@ class SettingsFragment : Fragment() {
                         layoutInflater,
                     ) { newValue ->
                         model.savePreference(backupPassword, newValue)
+                    }
+                }
+            }
+            launch {
+                exportPassword.flow.collect { value ->
+                    binding.ExportPassword.setupExportPassword(value, requireContext()) { newValue
+                        ->
+                        model.savePreference(exportPassword, newValue)
                     }
                 }
             }
